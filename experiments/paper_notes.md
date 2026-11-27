@@ -28,3 +28,36 @@ The validation set contains 192 reversible pairs, which are the pairs that count
 - The trial data, because 64 of its pairs also appear in dev.
 
 **Reproduce:** `uv run python experiments/make_split.py`
+
+## 2. Training and tuning protocol → Experimental Setup
+
+**Model and training:** this is the organizers' starter kit. A pretrained encoder reads "text1 [SEP] text2" as one input, and a classification head on the first token predicts one of the four labels, trained with cross-entropy. The training settings are:
+
+- AdamW with betas (0.9, 0.999) and epsilon 1e-6.
+- A linear learning-rate warmup over the first 10% of steps, then linear decay.
+- Gradient clipping at 1.0 (if the gradient's norm is greater than 1.0, scale down to 1.0).
+
+**Fixed for every model:** batch size 16, weight decay 0.01, dropout 0.1 on the classifier, and a maximum length of 128 tokens. Pairs are only about 10 tokens long on average, so truncation never happens.
+
+**Tuned for every model, on the validation set:**
+
+- Learning rate: one of 1e-5, 2e-5 or 5e-5.
+- Number of epochs: up to 6.
+
+Each learning rate gets one 6-epoch run on the train part, with seed 42. The validation set is scored after every epoch with the official scorer, and the learning rate and epoch with the best **weighted F1** are kept.
+
+**Final runs:** each model is retrained on the full training set with the chosen learning rate and eppoch. Then, three different runs are performed with three different seeds (random weight initialization). Since the learning rated increased and decreases with the total amount of epochs, we will "lie" to the trainer and tell it we'll be running 6-epoch learning-rate schedule as the tuning runs, but we will stop at the chosen epoch. Each run is scored **once** on the official dev set. We report the mean ± standard deviation over the three seeds.
+
+**Hardware and software:**
+
+- Hardware: a MacBook Air (Apple M4, 10-core GPU, 24 GB), with training on the GPU through PyTorch's MPS backend.
+- Software: Python 3.12, PyTorch 2.15.0, Hugging Face Transformers 5.24.1.
+
+We changed the starter kit only so that it runs on this hardware:
+
+- It uses the Apple GPU.
+- It loads weights in 32-bit precision.
+- It pads each pair to the longest pair rather than to 128 tokens; the output is the same, but training is faster.
+- It uses a faster implementation of the same AdamW update; results differ negligibly by floating-point rounding.
+
+**Reproduce:** `caffeinate -is uv run python experiments/run_model.py <model>` writes `experiments/results/<model>/tuning.csv` (validation scores for every learning rate and epoch) and `final.csv` (dev scores per seed), and adds a row to `experiments/results/summary.csv`.
