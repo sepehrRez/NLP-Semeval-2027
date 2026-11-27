@@ -1,0 +1,12 @@
+{
+  "setting": {
+    "model": "bert-base-uncased",
+    "lr": 5e-05,
+    "epochs": 4,
+    "max_epochs": 6,
+    "seed": 2,
+    "extra": []
+  },
+  "minutes": 2.63,
+  "finished": "2026-11-26 18:43"
+}

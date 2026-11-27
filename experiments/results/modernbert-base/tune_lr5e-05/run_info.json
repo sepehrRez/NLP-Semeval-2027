@@ -1,0 +1,11 @@
+{
+  "setting": {
+    "model": "answerdotai/ModernBERT-base",
+    "lr": 5e-05,
+    "max_epochs": 6,
+    "seed": 42,
+    "extra": []
+  },
+  "minutes": 5.31,
+  "finished": "2026-11-26 19:02"
+}

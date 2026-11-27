@@ -1,0 +1,11 @@
+{
+  "setting": {
+    "model": "FacebookAI/roberta-base",
+    "lr": 2e-05,
+    "max_epochs": 6,
+    "seed": 42,
+    "extra": []
+  },
+  "minutes": 4.18,
+  "finished": "2026-11-26 18:10"
+}

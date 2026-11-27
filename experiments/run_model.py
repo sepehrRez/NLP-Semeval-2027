@@ -14,6 +14,11 @@ Batch size, weight decay, warmup and dropout stay fixed (see FIXED below).
 The final runs use the same learning-rate schedule as the tuning runs and stop
 after the chosen epoch, so they reproduce the trajectory that was selected.
 
+A final run that predicts the same label for every dev item has failed to train
+(its training loss never goes down). Failed runs stay in final.csv but are left
+out of the mean; to replace one, re-run with an extra seed (e.g. --seeds 1 2 3 4).
+The check looks only at the predictions, never at the gold labels.
+
 Finished runs are skipped when the script is re-run, so an interrupted job can
 be resumed with the same command.
 
@@ -98,6 +103,12 @@ def official_scores(run_dir: Path, partition: str) -> list[dict]:
     return [{m: json.loads(f.read_text())[m] for m in METRICS} for f in files]
 
 
+def predicted_labels(run_dir: Path, partition: str) -> pd.Series:
+    """Labels in the last prediction file a run wrote."""
+    files = sorted(run_dir.glob(f"predictions_{partition}_*.csv"))
+    return pd.read_csv(files[-1])["label"]
+
+
 def update_summary(path: Path, row: dict) -> pd.DataFrame:
     summary = pd.read_csv(path) if path.exists() else pd.DataFrame()
     if not summary.empty:
@@ -169,24 +180,32 @@ def main() -> None:
         scores = official_scores(run_dir, "test")
         if len(scores) != 1:
             sys.exit(f"Expected 1 dev score file in {run_dir}, found {len(scores)}.")
-        final_rows.append({"seed": seed, "lr": best_lr, "epochs": best_epochs, **scores[0]})
+        failed = bool(predicted_labels(run_dir, "test").nunique() == 1)
+        if failed:
+            log(f"{name} | seed {seed} failed: it predicts the same label for every item; left out of the mean")
+        final_rows.append({"seed": seed, "lr": best_lr, "epochs": best_epochs, **scores[0], "failed": failed})
 
     final = pd.DataFrame(final_rows)
     final.to_csv(out / "final.csv", index=False)
+    ok = final[~final["failed"]]
 
-    # 3. One summary row per model: mean and standard deviation over seeds, on dev.
+    # 3. One summary row per model: mean and standard deviation over the successful seeds, on dev.
     row = {"name": name, "model": args.model, "lr": best_lr, "epochs": best_epochs,
-           "val_weighted_f1": round(float(best["weighted_f1"]), 4), "seeds": len(final)}
+           "val_weighted_f1": round(float(best["weighted_f1"]), 4),
+           "seeds": len(ok), "failed_runs": len(final) - len(ok)}
     for m in METRICS:
-        row[f"{m}_mean"] = round(final[m].mean(), 4)
-        row[f"{m}_std"] = round(final[m].std(ddof=1), 4) if len(final) > 1 else float("nan")
+        row[f"{m}_mean"] = round(ok[m].mean(), 4)
+        row[f"{m}_std"] = round(ok[m].std(ddof=1), 4) if len(ok) > 1 else float("nan")
     summary = update_summary(args.results_root / "summary.csv", row)
 
-    log(f"{name} | dev results over {len(final)} seed(s):")
+    log(f"{name} | dev results over {len(ok)} successful seed(s):")
     for m in METRICS:
         log(f"  {m:12s} {row[m + '_mean']:.4f} ± {row[m + '_std']:.4f}")
-    print("\nAll models so far (dev, mean ± std over seeds):")
-    print(summary[["name", "lr", "epochs"] + [f"{m}_{s}" for m in METRICS for s in ("mean", "std")]].to_string(index=False))
+    if row["failed_runs"]:
+        log(f"{name} | note: {row['failed_runs']} failed run(s) left out; add a seed to replace each (--seeds)")
+    print("\nAll models so far (dev, mean ± std over successful seeds):")
+    columns = ["name", "lr", "epochs", "seeds", "failed_runs"]
+    print(summary[columns + [f"{m}_{s}" for m in METRICS for s in ("mean", "std")]].to_string(index=False))
 
 
 if __name__ == "__main__":

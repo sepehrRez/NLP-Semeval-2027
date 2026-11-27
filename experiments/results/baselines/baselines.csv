@@ -1,0 +1,3 @@
+name,weighted_f1,soft_cons,hard_cons
+majority_class,0.1287,0.0,0.0
+longer_phrase,0.4666,1.0,0.6137
