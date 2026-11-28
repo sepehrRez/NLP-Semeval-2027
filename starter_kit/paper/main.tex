@@ -37,6 +37,7 @@
 
 % Added for this paper
 \usepackage{booktabs}  % \toprule, \midrule, \bottomrule
+\usepackage{array}     % >{\raggedright\arraybackslash} in table columns
 \usepackage{amsmath}
 \usepackage{amssymb}   % \mathbb
 \usepackage{xcolor}
@@ -263,23 +264,37 @@ Let $p$ and $q$ be the label distributions the model predicts for $x$ and $x^{r}
 % experiments). SemEval: "analysis of your system's behavior beyond the overall scores".
 
 \subsection{Error Analysis}
-\todo{Per-label scores and the confusion matrix (Figure~\ref{fig:confusion}): which labels get confused, and how often the direction is wrong.}
+\todo{Per-label scores and the confusion matrix (Figure~\ref{fig:confusion}): which labels get confused, and how often the direction is wrong. Then the three example errors (Table~\ref{tab:examples}), one per main error type.}
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{example-image-golden}
-  \caption{\todo{Confusion matrix of your best system on dev; replace the placeholder image.}}
+  \includegraphics[width=\columnwidth]{figures/confusion_deberta.pdf}
+  \caption{\todo{Caption: the DeBERTa-v3 baseline's confusion matrix on dev, three seeds pooled. Rows are gold labels with their number of items, and each cell is the share of its row. See Section 5 of \texttt{experiments/paper\_notes.md}.}}
   \label{fig:confusion}
 \end{figure}
+
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.32\columnwidth}>{\raggedright\arraybackslash}p{0.32\columnwidth}cc@{}}
+    \toprule
+    \textbf{text1} & \textbf{text2} & \textbf{Gold} & \textbf{Pred.} \\
+    \midrule
+    of Texas fertiliser plant blast & in Texas fertilizer plant blast & \EQ & \NEG \\ \addlinespace
+    Muslim Brotherhood Supreme Guide & Muslim Brotherhood group & \NEG & \FWD \\ \addlinespace
+    at the train station & at the station & \FWD & \EQ \\
+    \bottomrule
+  \end{tabular}
+  \caption{\todo{Caption: three errors that the DeBERTa-v3 baseline makes with all three seeds, one per main error type: a relation missed, a relation invented, and equivalence vs.\ entailment. See Section 5 of \texttt{experiments/paper\_notes.md}.}}
+  \label{tab:examples}
+\end{table}
 
 \subsection{Consistency Failures}
 \todo{Which pairs get incompatible answers in the two directions, and why.}
 
 \subsection{Shortcuts}
 \todo{How often each system agrees with the ``longer phrase entails the shorter one'' heuristic, and where it does better (e.g.\ numbers, names, paraphrases).}
-
-\subsection{Manual Inspection}
-\todo{Categorize about 50 errors by hand and report the categories, with examples.}
 
 % -----------------------------------------------------------------------------
 \section{Conclusion}

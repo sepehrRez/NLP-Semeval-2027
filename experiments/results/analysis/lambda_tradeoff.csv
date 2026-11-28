@@ -1,0 +1,17 @@
+model,consistency weight,best epoch,validation weighted F1,validation SoftCons,validation HardCons,share answered negative/other
+bert-base-uncased,0.0,4,0.748,0.818,0.719,0.184
+bert-base-uncased,0.1,4,0.715,0.771,0.661,0.195
+bert-base-uncased,1.0,5,0.734,0.776,0.682,0.221
+bert-base-uncased,10.0,6,0.683,0.865,0.703,0.147
+roberta-base,0.0,6,0.78,0.828,0.745,0.186
+roberta-base,0.1,6,0.764,0.797,0.719,0.219
+roberta-base,1.0,4,0.358,0.396,0.208,0.0
+roberta-base,10.0,6,0.633,0.776,0.62,0.132
+modernbert-base,0.0,6,0.778,0.823,0.745,0.16
+modernbert-base,0.1,6,0.768,0.781,0.714,0.204
+modernbert-base,1.0,6,0.751,0.812,0.719,0.208
+modernbert-base,10.0,6,0.652,0.854,0.651,0.147
+deberta-v3-base,0.0,6,0.827,0.865,0.812,0.186
+deberta-v3-base,0.1,4,0.819,0.859,0.802,0.211
+deberta-v3-base,1.0,5,0.831,0.906,0.839,0.18
+deberta-v3-base,10.0,6,0.811,0.922,0.839,0.154

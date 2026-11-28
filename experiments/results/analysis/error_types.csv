@@ -1,0 +1,17 @@
+model,condition,runs,errors,direction swapped,equivalence vs. entailment,relation missed,relation invented,direction swapped (share),equivalence vs. entailment (share),relation missed (share),relation invented (share)
+bert-base-uncased,baseline,3,189.333,5.333,63.667,75.0,45.333,0.028,0.336,0.396,0.239
+bert-base-uncased,+ consistency loss,3,195.333,4.333,60.0,90.667,40.333,0.022,0.307,0.464,0.206
+bert-base-uncased,+ swap-and-average,3,184.0,2.0,61.333,74.667,46.0,0.011,0.333,0.406,0.25
+bert-base-uncased,+ both,3,197.333,4.0,62.667,88.667,42.0,0.02,0.318,0.449,0.213
+roberta-base,baseline,3,171.0,2.0,61.333,59.667,48.0,0.012,0.359,0.349,0.281
+roberta-base,+ consistency loss,3,166.0,3.0,53.0,69.0,41.0,0.018,0.319,0.416,0.247
+roberta-base,+ swap-and-average,3,157.667,1.333,55.333,56.667,44.333,0.008,0.351,0.359,0.281
+roberta-base,+ both,3,160.333,2.667,52.667,67.333,37.667,0.017,0.328,0.42,0.235
+modernbert-base,baseline,3,157.667,6.0,50.333,60.667,40.667,0.038,0.319,0.385,0.258
+modernbert-base,+ consistency loss,3,162.333,4.667,45.667,82.333,29.667,0.029,0.281,0.507,0.183
+modernbert-base,+ swap-and-average,3,152.667,6.0,52.667,54.667,39.333,0.039,0.345,0.358,0.258
+modernbert-base,+ both,3,159.333,4.0,41.333,84.0,30.0,0.025,0.259,0.527,0.188
+deberta-v3-base,baseline,3,114.0,3.333,29.667,51.0,30.0,0.029,0.26,0.447,0.263
+deberta-v3-base,+ consistency loss,3,119.333,4.0,32.667,46.0,36.667,0.034,0.274,0.385,0.307
+deberta-v3-base,+ swap-and-average,3,115.0,3.333,31.333,49.333,31.0,0.029,0.272,0.429,0.27
+deberta-v3-base,+ both,3,118.333,4.0,32.667,46.0,35.667,0.034,0.276,0.389,0.301

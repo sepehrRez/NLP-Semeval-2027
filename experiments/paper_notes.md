@@ -226,7 +226,7 @@ The swap-and-average rows reuse the models of the rows above them, so they are p
 6. **Why the loss can push towards negative/other** (a likely explanation, not tested directly). Every related pair is already in the training data in both orders, each with its correct label, so for those pairs the loss mostly repeats what cross-entropy already teaches. The only new information it adds is about the 478 negative/other items, which appear in one order only: their swapped copies should be negative/other too. In effect, the model trains on twice as many negative/other examples. The loss counts "negative/other in both orders" as consistent, which is logically right, but SoftCons counts it as inconsistent on a related pair, so the loss can't discourage that error. On dev, without swap-and-average, the loss made three models answer negative/other more often on the 554 items that have a relation: on average 75 to 91 items for BERT, 60 to 69 for RoBERTa and 61 to 82 for ModernBERT. DeBERTa-v3 did so slightly less often (51 to 46). At λ = 10 the validation runs went the other way, with fewer negative/other answers, so the effect depends on the weight; step 4 looks at this.
 7. **Prediction time beat training time.** Enforcing the reversal rule at prediction time worked better than teaching it during training, and it is cheaper. Swap-and-average needs no retraining or tuning, only a second pass over the test set. The loss makes each training epoch about 1.8 times as long and needs a search over λ. This is the main discussion point for the paper.
 
-The pair-level numbers in points 2, 3 and 6 come from a quick check of the saved prediction files. Step 4's analysis script will recompute them as tables you can cite.
+The pair-level numbers in points 2, 3 and 6 are computed by `experiments/analysis.py`, in `pairs.csv` and `swapavg_changes.csv` (section 5).
 
 **Failed run:** RoBERTa with the consistency loss, seed 3, never learned anything. Its training loss stayed at about 1.36 for all six epochs, and it predicted forward entailment for all 660 dev items. Under our rule (section 3), it is reported, left out of the mean and replaced by seed 4.
 
@@ -259,3 +259,88 @@ One tuning run also fell into the "equivalence for everything" solution the plan
 - `run_step3.log`: the log of the whole run.
 
 **Reproduce:** `caffeinate -is bash experiments/run_step3.sh` takes about 5 hours on the M4 and resumes if interrupted. Because GPU training isn't exactly repeatable, a re-run gives slightly different numbers.
+
+## 5. Analysis → Analysis section
+
+**What it is:** `experiments/analysis.py` reads the saved dev predictions of every final run and writes tables and one figure to `experiments/results/analysis/`. It needs no training and runs in seconds. It covers 48 runs (4 models × 4 conditions × 3 seeds), and it checks its pair counts against the official SoftCons and HardCons for every one. Counts are means per run. The subsections below follow the paper's Analysis section. Unless a table says otherwise, the numbers are for the baseline condition (the main table's runs).
+
+### Error Analysis
+
+Per-label F1 (`per_label.csv`, which also has precision and recall for every condition):
+
+| Model | Forward | Backward | Equivalence | Negative/other |
+|---|---:|---:|---:|---:|
+| BERT-base | 0.822 | 0.804 | 0.629 | 0.503 |
+| RoBERTa-base | 0.830 | 0.830 | 0.692 | 0.518 |
+| ModernBERT-base | 0.843 | 0.832 | 0.724 | 0.563 |
+| DeBERTa-v3-base | 0.886 | 0.897 | 0.805 | 0.652 |
+
+Kinds of errors (`error_types.csv`). Every wrong answer falls in exactly one group:
+
+| Model | Errors per run | Relation missed | Relation invented | Equivalence vs. entailment | Direction swapped |
+|---|---:|---:|---:|---:|---:|
+| BERT-base | 189 | 40% | 24% | 34% | 3% |
+| RoBERTa-base | 171 | 35% | 28% | 36% | 1% |
+| ModernBERT-base | 158 | 39% | 26% | 32% | 4% |
+| DeBERTa-v3-base | 114 | 45% | 26% | 26% | 3% |
+
+"Relation missed" means answering negative/other on an item that has a relation. "Relation invented" means answering a relation on a negative/other item.
+
+1. Negative/other is the hardest label for every model, then equivalence. The two entailment labels are the easiest.
+2. Most errors involve negative/other: 63–64% for BERT, RoBERTa and ModernBERT, and 71% for DeBERTa-v3. Most of the rest confuse equivalence with entailment.
+3. The direction is almost never wrong. Answering forward for backward, or the reverse, is only 1–4% of the errors.
+4. **Figure:** `confusion_deberta.pdf`, the DeBERTa-v3 baseline's confusion matrix. It is already in `main.tex` as the Error Analysis figure (`fig:confusion`), and its caption is a TODO for you. `analysis.py` saves it to `starter_kit/paper/figures/`; upload that folder to Overleaf too. Its rows are the gold labels, with the three seeds pooled, and each cell is the share of that row. It shows 87% of forward and 88% of backward items right, 78% of equivalence and 72% of negative/other. Equivalence's largest error is answering negative/other (14%). Only 1% of entailment items get the direction swapped.
+
+### Consistency Failures
+
+`inconsistency_types.csv` sorts the pairs that SoftCons counts as inconsistent:
+
+| Model | Inconsistent pairs | Negative/other both ways | Logically incompatible | of which: negative/other one way | equivalence vs. entailment | same direction both ways |
+|---|---:|---:|---:|---:|---:|---:|
+| BERT-base | 65.3 | 25.7 | 39.7 | 23.7 | 10.7 | 5.3 |
+| RoBERTa-base | 50.7 | 20.7 | 30.0 | 18.3 | 10.7 | 1.0 |
+| ModernBERT-base | 58.3 | 19.7 | 38.7 | 21.3 | 16.0 | 1.3 |
+| DeBERTa-v3-base | 36.7 | 21.0 | 15.7 | 9.0 | 6.3 | 0.3 |
+
+5. **Most of what SoftCons counts as inconsistent isn't a contradiction.** For every model, the biggest single group is "negative/other in both orders": the model sees no relation either way. That is logically consistent, but SoftCons counts it as inconsistent because every pair it scores has a relation, so these pairs are wrong in both directions. For DeBERTa-v3 it is 21 of its 37 inconsistent pairs per run (57%).
+6. The genuinely contradictory answers are mostly a relation seen in one order but not the other ("negative/other one way"), then equivalence in one order and entailment in the other. Entailment in the same direction both ways, which claims each phrase entails the other without calling it equivalence, is rare: 0.3 to 5 pairs per run.
+7. **This explains the ablation (section 4).** The consistency loss cut the logically incompatible pairs for every model, per run: BERT 40 → 24, RoBERTa 30 → 25, ModernBERT 39 → 32, DeBERTa-v3 16 → 10. But for BERT, RoBERTa and ModernBERT it added more "negative/other both ways" pairs (26 → 37, 21 → 25, 20 → 32). The loss treats those as consistent; SoftCons doesn't. Swap-and-average removes every logically incompatible pair by construction, so only "negative/other both ways" is left.
+8. `pairs.csv` (how each pair is answered, per condition) and `swapavg_changes.csv` (which pairs swap-and-average changes) hold the counts behind section 4's points 2, 3 and 6.
+
+### Shortcuts
+
+The longer-phrase rule is right on 340 of the 554 related dev items (61%) and wrong on 214. The items where it is wrong are 118 equivalence items whose phrases differ in length, and 96 entailment items. Of those 96, 84 have phrases of the same length, so the rule says equivalence, and in only 12 does the shorter phrase entail the longer one (`shortcut_items.csv`). So in this data, when one phrase entails another and the lengths differ, the longer one is the entailing phrase in 284 of 296 cases. Equivalence is harder for every model, so `shortcut.csv` compares within each gold label:
+
+| Model | Entailment, rule right (284) | Entailment, rule wrong (96) | Equivalence, rule right (56) | Equivalence, rule wrong (118) | Gives the rule's wrong answer |
+|---|---:|---:|---:|---:|---:|
+| BERT-base | 0.863 | 0.694 | 0.304 | 0.689 | 13% |
+| RoBERTa-base | 0.865 | 0.670 | 0.560 | 0.760 | 14% |
+| ModernBERT-base | 0.874 | 0.722 | 0.518 | 0.766 | 12% |
+| DeBERTa-v3-base | 0.894 | 0.833 | 0.714 | 0.814 | 8% |
+
+The first four columns are accuracy. The last is the share of the 214 rule-wrong items on which the model gives the same wrong answer as the rule.
+
+9. On entailment items, every model does worse where the rule is wrong, which mostly means phrases of the same length. The drop is 15–20 points for BERT, RoBERTa and ModernBERT and 6 points for DeBERTa-v3. That fits the weaker encoders partly relying on phrase length to spot entailment. But same-length entailments may also be harder for other reasons (for example "five dead" → "four dead"), so don't present it as proof.
+10. Equivalence goes the other way: every model does worse on equivalence pairs of the same length, where the rule is right, than on pairs of different lengths. Length doesn't explain the equivalence errors; something else does. Only 56 items have this property, so treat it with care.
+11. Where the rule is wrong, the models give its wrong answer only 8% (DeBERTa-v3) to 14% (RoBERTa) of the time. All four learned much more than the shortcut, DeBERTa-v3 most clearly.
+
+### Example errors (in the Error Analysis subsection)
+
+We dropped the plan to tag 50 errors by hand, and the paper's Manual Inspection subsection with it. Instead, the Error Analysis subsection shows three example errors (`tab:examples`, already in `main.tex`; its caption is a TODO), one for each main error type. All three are errors that the DeBERTa-v3 baseline makes with every seed. We picked them from `errors_for_review.csv`, a random sample (fixed seed 42) of 50 of the 82 dev items it gets wrong with all three seeds, and skipped items whose gold label looked debatable.
+
+1. **Relation missed:** "of Texas fertiliser plant blast" → "in Texas fertilizer plant blast". Gold: equivalence. DeBERTa-v3 says negative/other with every seed, though the phrases differ only in a spelling ("fertiliser") and a preposition. Two of the three seeds also say negative/other for the reverse order, so for them it is one of the "negative/other both ways" pairs that SoftCons counts as inconsistent (point 5). The longer-phrase rule gets this one right: the phrases have the same length, so it says equivalence.
+2. **Relation invented:** "Muslim Brotherhood Supreme Guide" → "Muslim Brotherhood group". Gold: negative/other (the leader is not the group). DeBERTa-v3 says forward entailment with every seed. That is also the longer-phrase rule's answer: the phrases share most of their words, and the first is longer.
+3. **Equivalence vs. entailment:** "at the train station" → "at the station". Gold: forward entailment (a train station is a kind of station). DeBERTa-v3 says equivalence with every seed, in both orders. The two answers agree, so SoftCons counts the pair as consistent, but it is wrong in both directions. The longer-phrase rule would have been right here.
+
+`errors_for_review.csv` gives, for each of the 50 items, the two phrases, the gold label, each seed's prediction, the model's confidence, the reverse item's gold label and prediction, the rule's answer and swap-and-average's answer. Use it if you want to swap an example. The three are listed in `EXAMPLE_ERRORS` in `analysis.py`, which writes their table rows to `paper_tables.tex`.
+
+### λ and seeds (for Results or an appendix)
+
+12. **λ trade-off** (`lambda_tradeoff.csv`, validation, one run per weight with seed 42; λ = 0 is the section-3 tuning run):
+    - At λ = 10, validation SoftCons was the highest of all weights for DeBERTa-v3 (0.922, vs. 0.865 without the loss), BERT (0.865 vs. 0.818) and ModernBERT (0.854 vs. 0.823). But F1 dropped to 0.811, 0.683 and 0.652.
+    - Small weights pushed towards negative/other: at λ = 0.1, all four models answered it more often than without the loss (for example ModernBERT 16% → 20% of validation items). At λ = 10, all four answered it less often (13–15%, close to the true share of 16%). This matches section 4, point 6.
+13. **Seed spread** (`seed_spread.csv`, lowest and highest dev score per model and condition):
+    - DeBERTa-v3 is the most stable model: its baseline F1 varies by 0.006 across seeds, against 0.025–0.031 for the other three.
+    - The consistency loss made runs less stable for BERT (F1 range 0.025 → 0.045) and DeBERTa-v3 (0.006 → 0.017).
+
+**Reproduce:** `uv run python experiments/analysis.py`. It needs the step-2 and step-3 results and the baselines, and matplotlib, which the project now lists as a dependency, for the figure. It also writes the rows of the paper's two result tables (`paper_tables.tex`). [`experiments/README.md`](README.md) lists every command in order, and where each number in the paper comes from.

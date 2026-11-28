@@ -1,0 +1,51 @@
+instance_id,text1,text2,gold,predicted,predicted by seed,confidence,reverse item gold,reverse item predicted,longer-phrase rule,swap-and-average predicts
+dico_phrasis_0000087__en-en__flipped,as national security adviser,as his security adviser,forward,negative/other,"negative/other, negative/other, negative/other",0.9,backward,negative/other,equivalence,negative/other
+dico_phrasis_0000249__en-en__flipped,its first memorial,remembered,forward,negative/other,"negative/other, negative/other, negative/other",0.906,backward,backward,forward,negative/other
+dico_phrasis_0000370__en-en__flipped,on Syria military action,over Syria action,forward,negative/other,"negative/other, negative/other, equivalence",0.789,backward,backward,forward,negative/other
+dico_phrasis_0000616__en-en__flipped,The wall-mounted flat-screen TV,of a television screen,forward,equivalence,"negative/other, equivalence, equivalence",0.947,backward,equivalence,equivalence,equivalence
+dico_phrasis_0001562__en-en__original,in collapsed Japan tunnel,from Japan tunnel,forward,negative/other,"negative/other, negative/other, negative/other",0.982,backward,negative/other,forward,negative/other
+dico_phrasis_0001567__en-en__original,after deadly Bangladesh building collapse,as Bangladesh building toll,forward,negative/other,"negative/other, negative/other, negative/other",0.846,backward,negative/other,forward,negative/other
+dico_phrasis_0001781__en-en__original,at the train station,at the station,forward,equivalence,"equivalence, equivalence, equivalence",0.999,backward,equivalence,forward,equivalence
+dico_phrasis_0001794__en-en__original,at barn animals,a sheep,forward,negative/other,"negative/other, negative/other, negative/other",0.979,backward,negative/other,forward,negative/other
+dico_phrasis_0001940__en-en__original,having a meal,eat,forward,equivalence,"equivalence, equivalence, equivalence",0.919,backward,equivalence,forward,equivalence
+dico_phrasis_0000059__en-en__original,over Costa Concordia disaster,for costa concordia shipwreck disaster,backward,negative/other,"negative/other, negative/other, negative/other",0.96,forward,negative/other,backward,negative/other
+dico_phrasis_0000087__en-en__original,as his security adviser,as national security adviser,backward,negative/other,"negative/other, negative/other, negative/other",0.981,forward,negative/other,equivalence,negative/other
+dico_phrasis_0000375__en-en__original,to speak,to deliver statement,backward,equivalence,"equivalence, equivalence, equivalence",0.989,forward,equivalence,backward,equivalence
+dico_phrasis_0000432__en-en__original,with a big necklace,with a black top and a necklace,backward,negative/other,"negative/other, negative/other, negative/other",0.996,forward,negative/other,backward,negative/other
+dico_phrasis_0000497__en-en__original,from the airport,of some runway,backward,negative/other,"negative/other, negative/other, negative/other",0.996,forward,negative/other,equivalence,negative/other
+dico_phrasis_0000499__en-en__original,inside and black and white furry enclosure,"inside a cow-schemed , fur-covered dome",backward,negative/other,"negative/other, negative/other, negative/other",0.942,forward,negative/other,forward,negative/other
+dico_phrasis_0000616__en-en__original,of a television screen,The wall-mounted flat-screen TV,backward,equivalence,"negative/other, equivalence, equivalence",0.977,forward,equivalence,equivalence,equivalence
+dico_phrasis_0001456__en-en__flipped,is playing,is skijoring,backward,negative/other,"negative/other, negative/other, negative/other",0.906,forward,negative/other,equivalence,negative/other
+dico_phrasis_0001505__en-en__flipped,Two Asian men and a woman,Two Asian men and Asian woman,backward,equivalence,"equivalence, equivalence, equivalence",0.812,forward,equivalence,equivalence,equivalence
+dico_phrasis_0001781__en-en__flipped,at the station,at the train station,backward,equivalence,"equivalence, equivalence, equivalence",0.994,forward,equivalence,backward,equivalence
+dico_phrasis_0001940__en-en__flipped,eat,having a meal,backward,equivalence,"equivalence, equivalence, equivalence",0.998,forward,equivalence,backward,equivalence
+dico_phrasis_0000711__en-en__flipped,of bribing,to pay off,equivalence,negative/other,"negative/other, negative/other, negative/other",0.979,equivalence,negative/other,backward,negative/other
+dico_phrasis_0000711__en-en__original,to pay off,of bribing,equivalence,negative/other,"negative/other, negative/other, negative/other",0.993,equivalence,negative/other,forward,negative/other
+dico_phrasis_0000811__en-en__original,at a shoreline,on a beach,equivalence,negative/other,"negative/other, negative/other, negative/other",0.939,equivalence,negative/other,equivalence,negative/other
+dico_phrasis_0000817__en-en__flipped,on rocks next to water,on a rocky seashore,equivalence,negative/other,"negative/other, negative/other, negative/other",0.922,equivalence,negative/other,forward,negative/other
+dico_phrasis_0000895__en-en__flipped,of Texas fertiliser plant blast,in Texas fertilizer plant blast,equivalence,negative/other,"negative/other, negative/other, negative/other",0.965,equivalence,negative/other,equivalence,negative/other
+dico_phrasis_0000936__en-en__original,fresh election for president,fresh presidential election,equivalence,forward,"forward, forward, forward",0.999,equivalence,equivalence,forward,forward
+dico_phrasis_0000943__en-en__flipped,to slide up,zipping up,equivalence,negative/other,"negative/other, negative/other, negative/other",0.862,equivalence,negative/other,forward,negative/other
+dico_phrasis_0000948__en-en__flipped,over police crackdown,over police violence,equivalence,negative/other,"forward, negative/other, negative/other",0.771,equivalence,negative/other,equivalence,negative/other
+dico_phrasis_0000979__en-en__flipped,after pro-Morsi protest,to pro-Morsi protests,equivalence,negative/other,"negative/other, negative/other, negative/other",0.968,equivalence,negative/other,equivalence,negative/other
+dico_phrasis_0000979__en-en__original,to pro-Morsi protests,after pro-Morsi protest,equivalence,negative/other,"negative/other, negative/other, negative/other",0.992,equivalence,negative/other,equivalence,negative/other
+dico_phrasis_0000994__en-en__original,Housing in May,May Housing,equivalence,forward,"forward, forward, forward",0.996,equivalence,backward,forward,forward
+dico_phrasis_0001069__en-en__flipped,for granting asylum,for asylum,equivalence,forward,"forward, forward, forward",0.896,equivalence,backward,forward,forward
+dico_phrasis_0001069__en-en__original,for asylum,for granting asylum,equivalence,backward,"backward, backward, backward",0.979,equivalence,forward,backward,backward
+dico_phrasis_0001136__en-en__flipped,on the street,along a city path,equivalence,backward,"backward, backward, backward",0.84,equivalence,negative/other,backward,backward
+dico_phrasis_0001136__en-en__original,along a city path,on the street,equivalence,negative/other,"negative/other, negative/other, forward",0.76,equivalence,backward,forward,forward
+dico_phrasis_0001174__en-en__flipped,of wooden debris,of used wooden building materials,equivalence,negative/other,"negative/other, negative/other, negative/other",0.909,equivalence,negative/other,backward,negative/other
+dico_phrasis_0001174__en-en__original,of used wooden building materials,of wooden debris,equivalence,negative/other,"forward, negative/other, negative/other",0.931,equivalence,negative/other,forward,negative/other
+dico_phrasis_0002188__en-en__original,to Cardinals,Vatican,negative/other,forward,"forward, forward, forward",0.996,(no reverse item),,forward,forward
+dico_phrasis_0002242__en-en__original,Opens,begins operation,negative/other,equivalence,"equivalence, equivalence, equivalence",0.999,(no reverse item),,backward,equivalence
+dico_phrasis_0002244__en-en__original,two people,2,negative/other,equivalence,"equivalence, equivalence, equivalence",0.976,(no reverse item),,forward,equivalence
+dico_phrasis_0002251__en-en__original,Muslim Brotherhood Supreme Guide,Muslim Brotherhood group,negative/other,forward,"forward, forward, forward",0.998,(no reverse item),,forward,forward
+dico_phrasis_0002314__en-en__original,with a dining room,with large sofas and a dining table,negative/other,backward,"backward, backward, backward",0.999,(no reverse item),,backward,backward
+dico_phrasis_0002597__en-en__original,on a red play structure,on a red jungle gym,negative/other,backward,"backward, backward, backward",0.907,(no reverse item),,equivalence,backward
+dico_phrasis_0002599__en-en__original,in the waves,on a medium wave,negative/other,backward,"backward, backward, backward",0.98,(no reverse item),,backward,backward
+dico_phrasis_0002671__en-en__original,performs,to do,negative/other,equivalence,"equivalence, equivalence, equivalence",0.999,(no reverse item),,backward,equivalence
+dico_phrasis_0002804__en-en__original,airline pilots,2 Turkish Airlines pilots,negative/other,backward,"backward, backward, backward",0.993,(no reverse item),,backward,backward
+dico_phrasis_0002898__en-en__original,may be trapped,trapped,negative/other,equivalence,"equivalence, equivalence, equivalence",0.991,(no reverse item),,forward,equivalence
+dico_phrasis_0002900__en-en__original,Australian senator,Australian lawmaker,negative/other,forward,"forward, forward, forward",0.999,(no reverse item),,equivalence,forward
+dico_phrasis_0002925__en-en__original,with network-sharing deal,"network-sharing , spectrum deal",negative/other,backward,"backward, backward, backward",0.778,(no reverse item),,backward,backward
+dico_phrasis_0002933__en-en__original,Nigeria lawmaker,Nigerian MP,negative/other,equivalence,"equivalence, equivalence, equivalence",0.999,(no reverse item),,equivalence,equivalence

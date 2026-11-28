@@ -18,6 +18,7 @@ dependencies = [
     # Apple-Silicon-native array framework + LLM tooling (generation, LoRA
     # fine-tuning) that runs on the Metal GPU with unified memory.
     "mlx-lm>=0.20; sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "matplotlib>=3.11.2",
 ]
 
 [dependency-groups]

@@ -1,0 +1,49 @@
+model,condition,items,runs,items where the rule is right,items where the rule is wrong,accuracy where the rule is right,accuracy where the rule is wrong,gives the rule's wrong answer
+bert-base-uncased,baseline,all related,3,340.0,214.0,0.771,0.692,0.131
+bert-base-uncased,baseline,entailment (forward or backward),3,284.0,96.0,0.863,0.694,0.101
+bert-base-uncased,baseline,equivalence,3,56.0,118.0,0.304,0.689,0.155
+bert-base-uncased,+ consistency loss,all related,3,340.0,214.0,0.753,0.668,0.143
+bert-base-uncased,+ consistency loss,entailment (forward or backward),3,284.0,96.0,0.835,0.663,0.149
+bert-base-uncased,+ consistency loss,equivalence,3,56.0,118.0,0.339,0.672,0.138
+bert-base-uncased,+ swap-and-average,all related,3,340.0,214.0,0.775,0.713,0.115
+bert-base-uncased,+ swap-and-average,entailment (forward or backward),3,284.0,96.0,0.869,0.729,0.083
+bert-base-uncased,+ swap-and-average,equivalence,3,56.0,118.0,0.298,0.701,0.141
+bert-base-uncased,+ both,all related,3,340.0,214.0,0.757,0.66,0.156
+bert-base-uncased,+ both,entailment (forward or backward),3,284.0,96.0,0.836,0.653,0.167
+bert-base-uncased,+ both,equivalence,3,56.0,118.0,0.357,0.667,0.147
+roberta-base,baseline,all related,3,340.0,214.0,0.815,0.72,0.142
+roberta-base,baseline,entailment (forward or backward),3,284.0,96.0,0.865,0.67,0.177
+roberta-base,baseline,equivalence,3,56.0,118.0,0.56,0.76,0.113
+roberta-base,+ consistency loss,all related,3,340.0,214.0,0.8,0.734,0.126
+roberta-base,+ consistency loss,entailment (forward or backward),3,284.0,96.0,0.852,0.698,0.16
+roberta-base,+ consistency loss,equivalence,3,56.0,118.0,0.536,0.763,0.099
+roberta-base,+ swap-and-average,all related,3,340.0,214.0,0.829,0.741,0.131
+roberta-base,+ swap-and-average,entailment (forward or backward),3,284.0,96.0,0.88,0.688,0.174
+roberta-base,+ swap-and-average,equivalence,3,56.0,118.0,0.571,0.785,0.096
+roberta-base,+ both,all related,3,340.0,214.0,0.808,0.732,0.128
+roberta-base,+ both,entailment (forward or backward),3,284.0,96.0,0.859,0.694,0.16
+roberta-base,+ both,equivalence,3,56.0,118.0,0.548,0.763,0.102
+modernbert-base,baseline,all related,3,340.0,214.0,0.816,0.746,0.118
+modernbert-base,baseline,entailment (forward or backward),3,284.0,96.0,0.874,0.722,0.115
+modernbert-base,baseline,equivalence,3,56.0,118.0,0.518,0.766,0.121
+modernbert-base,+ consistency loss,all related,3,340.0,214.0,0.791,0.712,0.1
+modernbert-base,+ consistency loss,entailment (forward or backward),3,284.0,96.0,0.854,0.674,0.115
+modernbert-base,+ consistency loss,equivalence,3,56.0,118.0,0.47,0.743,0.088
+modernbert-base,+ swap-and-average,all related,3,340.0,214.0,0.824,0.751,0.125
+modernbert-base,+ swap-and-average,entailment (forward or backward),3,284.0,96.0,0.883,0.729,0.125
+modernbert-base,+ swap-and-average,equivalence,3,56.0,118.0,0.524,0.768,0.124
+modernbert-base,+ both,all related,3,340.0,214.0,0.808,0.701,0.103
+modernbert-base,+ both,entailment (forward or backward),3,284.0,96.0,0.866,0.681,0.111
+modernbert-base,+ both,equivalence,3,56.0,118.0,0.512,0.718,0.096
+deberta-v3-base,baseline,all related,3,340.0,214.0,0.865,0.822,0.081
+deberta-v3-base,baseline,entailment (forward or backward),3,284.0,96.0,0.894,0.833,0.069
+deberta-v3-base,baseline,equivalence,3,56.0,118.0,0.714,0.814,0.09
+deberta-v3-base,+ consistency loss,all related,3,340.0,214.0,0.863,0.832,0.076
+deberta-v3-base,+ consistency loss,entailment (forward or backward),3,284.0,96.0,0.888,0.809,0.097
+deberta-v3-base,+ consistency loss,equivalence,3,56.0,118.0,0.732,0.85,0.059
+deberta-v3-base,+ swap-and-average,all related,3,340.0,214.0,0.865,0.822,0.087
+deberta-v3-base,+ swap-and-average,entailment (forward or backward),3,284.0,96.0,0.892,0.84,0.062
+deberta-v3-base,+ swap-and-average,equivalence,3,56.0,118.0,0.726,0.808,0.107
+deberta-v3-base,+ both,all related,3,340.0,214.0,0.863,0.832,0.075
+deberta-v3-base,+ both,entailment (forward or backward),3,284.0,96.0,0.885,0.812,0.09
+deberta-v3-base,+ both,equivalence,3,56.0,118.0,0.75,0.847,0.062

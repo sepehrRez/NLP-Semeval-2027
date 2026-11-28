@@ -38,7 +38,7 @@ It's about meaning, not shared words: "Five dead" → "Four dead" is forward ent
 | [starter_kit/](starter_kit/) | Baseline training code | build on it |
 | [latex/task_proposal_v2/](latex/task_proposal_v2/) | Pilot paper PDF, ACL style files, a `.bib` of related work | reuse for your paper |
 | [trial_data/](trial_data/) | Old sample data | **don't train on it**: 64 of its pairs are also in dev |
-| [starter_kit/paper/](starter_kit/paper/) | Your paper: [acl_latex.tex](starter_kit/paper/acl_latex.tex) and [custom.bib](starter_kit/paper/custom.bib) | write it |
+| [starter_kit/paper/](starter_kit/paper/) | Your paper: [main.tex](starter_kit/paper/main.tex), [custom.bib](starter_kit/paper/custom.bib) and [figures/](starter_kit/paper/figures/) | write it |
 
 ## What the starter kit does, and doesn't do
 
@@ -96,13 +96,13 @@ This adapts Li et al. (2019)'s symmetry loss to DiCo-NLI's directional rule.
 - A three-way consistency breakdown: both directions right, consistent but wrong, and inconsistent. SoftCons tests the reversal rule; HardCons tests that both directions are right.
 - How each model compares with the longer-phrase shortcut.
 - The spread across seeds.
-- An errors CSV for a manual read of about 50 errors, which Sepehr can categorize.
+- A sample of the errors the main model makes with every seed, from which the paper shows three examples, one per main error type. (This replaced an earlier plan to tag about 50 errors by hand.)
 - **Output:** tables and figures ready for the paper.
 
 **5. Hand-off to Sepehr**
 
 - The tables and figures from steps 2–4.
-- The errors CSV.
+- The three example errors, with the sample of errors they came from.
 - A short "what we ran" note covering models, settings, seeds, hardware and library versions, for the System Overview and Experimental Setup sections.
 - One sentence for the last Related Work TODO: how the consistency loss relates to Li et al.
 
@@ -139,9 +139,9 @@ Submit the starter kit with your additions: the split script, the runner, the co
 
 **About the example in `latex/task_proposal_v2/`:** it uses the right template (the official ACL style files) and is 6 pages long, but it's the wrong kind of paper. It's the organizers' *task proposal*, so its title and sections (data, tracks, schedule, organizers) don't fit a system paper. Reuse its LaTeX setup (style files, bibliography), not its structure. The pilot paper is an LREC paper, so use it for content, not format.
 
-**Your skeleton:** [starter_kit/paper/main.tex](starter_kit/paper/acl_latex.tex) follows this structure. Red `[TODO: …]` markers show what you still need to write, and a checklist at the top of the file lists the submission requirements.
+**Your skeleton:** [starter_kit/paper/main.tex](starter_kit/paper/main.tex) follows this structure. Red `[TODO: …]` markers show what you still need to write, and a checklist at the top of the file lists the submission requirements.
 
-**Writing tool:** upload these four files to a new Overleaf project: `main.tex`, `custom.bib`, `acl.sty` and `acl_natbib.bst`. Leave out `acl_lualatex.tex`, which is an alternative template for a different compiler and won't build with Overleaf's default. To build locally instead, run `tectonic main.tex` in that folder.
+**Writing tool:** upload these files to a new Overleaf project: `main.tex`, `custom.bib`, `acl.sty`, `acl_natbib.bst`, and the `figures/` folder, which holds the confusion-matrix figure that `experiments/analysis.py` makes. Leave out `acl_lualatex.tex`, which is an alternative template for a different compiler and won't build with Overleaf's default. To build locally instead, run `tectonic main.tex` in that folder.
 
 ## Still to decide
 

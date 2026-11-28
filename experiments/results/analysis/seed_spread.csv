@@ -1,0 +1,49 @@
+model,condition,metric,seeds,mean,std,min,max
+bert-base-uncased,baseline,weighted_f1,3,0.715,0.013,0.699,0.724
+bert-base-uncased,baseline,soft_cons,3,0.764,0.02,0.744,0.783
+bert-base-uncased,baseline,hard_cons,3,0.693,0.01,0.682,0.7
+bert-base-uncased,+ consistency loss,weighted_f1,3,0.711,0.023,0.685,0.73
+bert-base-uncased,+ consistency loss,soft_cons,3,0.78,0.023,0.762,0.805
+bert-base-uncased,+ consistency loss,hard_cons,3,0.691,0.028,0.668,0.722
+bert-base-uncased,+ swap-and-average,weighted_f1,3,0.723,0.011,0.712,0.735
+bert-base-uncased,+ swap-and-average,soft_cons,3,0.865,0.025,0.841,0.892
+bert-base-uncased,+ swap-and-average,hard_cons,3,0.751,0.013,0.736,0.762
+bert-base-uncased,+ both,weighted_f1,3,0.708,0.017,0.691,0.725
+bert-base-uncased,+ both,soft_cons,3,0.84,0.013,0.827,0.852
+bert-base-uncased,+ both,hard_cons,3,0.72,0.025,0.7,0.747
+roberta-base,baseline,weighted_f1,3,0.743,0.014,0.728,0.754
+roberta-base,baseline,soft_cons,3,0.817,0.012,0.809,0.83
+roberta-base,baseline,hard_cons,3,0.733,0.006,0.726,0.736
+roberta-base,+ consistency loss,weighted_f1,3,0.754,0.013,0.739,0.764
+roberta-base,+ consistency loss,soft_cons,3,0.817,0.009,0.809,0.827
+roberta-base,+ consistency loss,hard_cons,3,0.739,0.009,0.729,0.747
+roberta-base,+ swap-and-average,weighted_f1,3,0.764,0.014,0.752,0.779
+roberta-base,+ swap-and-average,soft_cons,3,0.898,0.009,0.888,0.906
+roberta-base,+ swap-and-average,hard_cons,3,0.795,0.015,0.783,0.812
+roberta-base,+ both,weighted_f1,3,0.762,0.017,0.742,0.774
+roberta-base,+ both,soft_cons,3,0.878,0.015,0.863,0.892
+roberta-base,+ both,hard_cons,3,0.779,0.015,0.762,0.787
+modernbert-base,baseline,weighted_f1,3,0.764,0.016,0.747,0.778
+modernbert-base,baseline,soft_cons,3,0.789,0.01,0.783,0.801
+modernbert-base,baseline,hard_cons,3,0.732,0.012,0.718,0.74
+modernbert-base,+ consistency loss,weighted_f1,3,0.762,0.015,0.747,0.776
+modernbert-base,+ consistency loss,soft_cons,3,0.769,0.013,0.755,0.776
+modernbert-base,+ consistency loss,hard_cons,3,0.714,0.02,0.693,0.733
+modernbert-base,+ swap-and-average,weighted_f1,3,0.77,0.01,0.763,0.782
+modernbert-base,+ swap-and-average,soft_cons,3,0.901,0.008,0.895,0.91
+modernbert-base,+ swap-and-average,hard_cons,3,0.795,0.009,0.787,0.805
+modernbert-base,+ both,weighted_f1,3,0.767,0.021,0.743,0.782
+modernbert-base,+ both,soft_cons,3,0.848,0.006,0.841,0.852
+modernbert-base,+ both,hard_cons,3,0.767,0.018,0.747,0.783
+deberta-v3-base,baseline,weighted_f1,3,0.83,0.003,0.828,0.834
+deberta-v3-base,baseline,soft_cons,3,0.868,0.009,0.859,0.877
+deberta-v3-base,baseline,hard_cons,3,0.824,0.009,0.816,0.834
+deberta-v3-base,+ consistency loss,weighted_f1,3,0.821,0.009,0.811,0.828
+deberta-v3-base,+ consistency loss,soft_cons,3,0.89,0.004,0.888,0.895
+deberta-v3-base,+ consistency loss,hard_cons,3,0.836,0.006,0.83,0.841
+deberta-v3-base,+ swap-and-average,weighted_f1,3,0.828,0.002,0.826,0.831
+deberta-v3-base,+ swap-and-average,soft_cons,3,0.911,0.002,0.91,0.913
+deberta-v3-base,+ swap-and-average,hard_cons,3,0.848,0.006,0.841,0.852
+deberta-v3-base,+ both,weighted_f1,3,0.823,0.006,0.816,0.828
+deberta-v3-base,+ both,soft_cons,3,0.917,0.014,0.903,0.931
+deberta-v3-base,+ both,hard_cons,3,0.851,0.008,0.845,0.859

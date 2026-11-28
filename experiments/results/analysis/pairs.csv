@@ -1,0 +1,17 @@
+model,condition,runs,right both ways,consistent but wrong,right one way,negative/other both ways,"other inconsistent, wrong both ways",related items right,negative/other answers on related items,negative/other items right
+bert-base-uncased,baseline,3,192.0,19.667,26.0,25.667,13.667,410.0,75.0,60.667
+bert-base-uncased,+ consistency loss,3,191.333,24.667,16.333,37.333,7.333,399.0,90.667,65.667
+bert-base-uncased,+ swap-and-average,3,208.0,31.667,0.0,37.333,0.0,416.0,74.667,60.0
+bert-base-uncased,+ both,3,199.333,33.333,0.0,44.333,0.0,398.667,88.667,64.0
+roberta-base,baseline,3,203.0,23.333,25.0,20.667,5.0,431.0,59.667,58.0
+roberta-base,+ consistency loss,3,204.667,21.667,19.667,25.333,5.667,429.0,69.0,65.0
+roberta-base,+ swap-and-average,3,220.333,28.333,0.0,28.333,0.0,440.667,56.667,61.667
+roberta-base,+ both,3,215.667,27.667,0.0,33.667,0.0,431.333,67.333,68.333
+modernbert-base,baseline,3,202.667,16.0,31.667,19.667,7.0,437.0,60.667,65.333
+modernbert-base,+ consistency loss,3,197.667,15.333,26.0,32.0,6.0,421.333,82.333,76.333
+modernbert-base,+ swap-and-average,3,220.333,29.333,0.0,27.333,0.0,440.667,54.667,66.667
+modernbert-base,+ both,3,212.333,22.667,0.0,42.0,0.0,424.667,84.0,76.0
+deberta-v3-base,baseline,3,228.333,12.0,13.333,21.0,2.333,470.0,51.0,76.0
+deberta-v3-base,+ consistency loss,3,231.667,15.0,8.0,20.333,2.0,471.333,46.0,69.333
+deberta-v3-base,+ swap-and-average,3,235.0,17.333,0.0,24.667,0.0,470.0,49.333,75.0
+deberta-v3-base,+ both,3,235.667,18.333,0.0,23.0,0.0,471.333,46.0,70.333

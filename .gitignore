@@ -11,6 +11,9 @@ __pycache__/
 
 # reference pdf files
 *.pdf
+# ...but keep the figures that experiments/analysis.py makes for the paper
+!starter_kit/paper/figures/*.pdf
+!experiments/results/analysis/*.pdf
 
 # Distribution / packaging
 .Python

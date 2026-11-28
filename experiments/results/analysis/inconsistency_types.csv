@@ -1,0 +1,17 @@
+model,condition,runs,inconsistent pairs,logically incompatible pairs,negative/other both ways,negative/other one way,equivalence vs. entailment,same entailment direction both ways
+bert-base-uncased,baseline,3,65.333,39.667,25.667,23.667,10.667,5.333
+bert-base-uncased,+ consistency loss,3,61.0,23.667,37.333,16.0,4.333,3.333
+bert-base-uncased,+ swap-and-average,3,37.333,0.0,37.333,0.0,0.0,0.0
+bert-base-uncased,+ both,3,44.333,0.0,44.333,0.0,0.0,0.0
+roberta-base,baseline,3,50.667,30.0,20.667,18.333,10.667,1.0
+roberta-base,+ consistency loss,3,50.667,25.333,25.333,18.333,6.0,1.0
+roberta-base,+ swap-and-average,3,28.333,0.0,28.333,0.0,0.0,0.0
+roberta-base,+ both,3,33.667,0.0,33.667,0.0,0.0,0.0
+modernbert-base,baseline,3,58.333,38.667,19.667,21.333,16.0,1.333
+modernbert-base,+ consistency loss,3,64.0,32.0,32.0,18.333,11.333,2.333
+modernbert-base,+ swap-and-average,3,27.333,0.0,27.333,0.0,0.0,0.0
+modernbert-base,+ both,3,42.0,0.0,42.0,0.0,0.0,0.0
+deberta-v3-base,baseline,3,36.667,15.667,21.0,9.0,6.333,0.333
+deberta-v3-base,+ consistency loss,3,30.333,10.0,20.333,5.333,4.333,0.333
+deberta-v3-base,+ swap-and-average,3,24.667,0.0,24.667,0.0,0.0,0.0
+deberta-v3-base,+ both,3,23.0,0.0,23.0,0.0,0.0,0.0
