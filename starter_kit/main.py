@@ -62,8 +62,10 @@ if __name__ == "__main__":
     parser.add_argument("--results_dir", type=str, default="results", help="Directory where timestamped prediction CSV files will be written.")
     parser.add_argument("--reference_path", type=str, help="Optional hidden reference CSV for official DiCo-NLI scoring.")
     parser.add_argument("--device", type=str, default="auto", choices=["auto", "cuda", "mps", "cpu"], help="Compute device. 'auto' picks CUDA, then Apple-Silicon MPS, then CPU.")
+    parser.add_argument("--consistency_weight", type=float, default=0.0, help="Weight of the reversal-consistency loss (0 turns it off). Each training pair (A, B) is also run as (B, A), and the loss penalizes disagreement between the two predictions after swapping forward and backward in the second.")
 
     args = parser.parse_args()
+    assert args.consistency_weight >= 0, "--consistency_weight must not be negative."
 
     if not args.do_train and not args.do_test:
         raise Exception("At least one of --do_train or --do_test must be True.")
@@ -135,6 +137,7 @@ if __name__ == "__main__":
         "reference_path": args.reference_path,
         "max_length": args.max_length,
         "device": args.device,
+        "consistency_weight": args.consistency_weight,
     }
     
     if args.is_optuna_trial:

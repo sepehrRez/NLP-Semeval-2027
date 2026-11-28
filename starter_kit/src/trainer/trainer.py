@@ -18,6 +18,14 @@ from src.trainer.helpers.model import Model
 from src.trainer.helpers.dataset_generator import NLIDataset
 from src.trainer.helpers.evaluation import evaluate
 
+# The label each label turns into when the two phrases swap places.
+REVERSE_LABEL: Dict[str, str] = {
+    "FORWARD_ENTAILMENT": "BACKWARD_ENTAILMENT",
+    "BACKWARD_ENTAILMENT": "FORWARD_ENTAILMENT",
+    "EQUIVALENCE": "EQUIVALENCE",
+    "NEGATIVE_OTHER": "NEGATIVE_OTHER",
+}
+
 class Trainer:
     def __init__(self, params: Dict[str, Union[str, int, float, bool, optuna.trial.Trial, None]]) -> None:
         """
@@ -42,6 +50,7 @@ class Trainer:
             - batch_size (optional): int, batch size for training and evaluation.
             - wd (optional): float, weight decay for the optimizer.
             - num_epochs (optional): int, number of training epochs.
+            - consistency_weight (optional): float, weight of the reversal-consistency loss (0 turns it off).
 
             - optuna (optional): optuna.trial.Trial object, for hyperparameter optimization.
             - save_path (optional): str, path to save the trained model.
@@ -55,6 +64,7 @@ class Trainer:
         self.params.setdefault("results_dir", "results")
         self.params.setdefault("reference_path", None)
         self.params.setdefault("device", "auto")
+        self.params.setdefault("consistency_weight", 0.0)
         print(self.params)
 
         # Set seeds for reproducibility
@@ -72,6 +82,8 @@ class Trainer:
             self.ids_test, self.X_test, self.y_test = self.load_dataset(path=str(params["test_path"]))
 
         self.labels = label_encoder.classes_
+        # Position of each label's reverse, to compare the prediction for (A, B) with the one for (B, A).
+        self.reverse_index: List[int] = [list(self.labels).index(REVERSE_LABEL[label]) for label in self.labels]
 
         # Either training, development, or test data (or some combination) may be provided
         self.X_train: Optional[np.ndarray]
@@ -87,18 +99,18 @@ class Trainer:
         self.model = Model(params=self.params)
         self.model.to(device=self.device)
 
-        # Generate Datasets and Dataloaders
+        # Generate Datasets and Dataloaders. Evaluation sets also hold every pair in swapped order (B, A), so each
+        # evaluation saves the probabilities of both orders (for swap-and-average). The training set only needs
+        # the swapped order when the consistency loss is on.
         if params["do_train"]:
-            self.train_dataset = self.model.tokenize(data=self.X_train)
-            self.train_dataset = NLIDataset(X=self.train_dataset, labels=self.y_train, ids=self.ids_train, device=self.device)
+            use_swapped = float(self.params["consistency_weight"]) > 0
+            self.train_dataset = self.build_dataset(ids=self.ids_train, X=self.X_train, y=self.y_train, swapped=use_swapped)
             self.train_dataloader = DataLoader(dataset=self.train_dataset, batch_size=int(params["batch_size"]), collate_fn=self.train_dataset.collate_fn, sampler=RandomSampler(self.train_dataset, generator=self.g), num_workers=0)
             if params["do_dev"]:
-                self.dev_dataset = self.model.tokenize(data=self.X_dev)
-                self.dev_dataset = NLIDataset(X=self.dev_dataset, labels=self.y_dev, ids=self.ids_dev, device=self.device)
+                self.dev_dataset = self.build_dataset(ids=self.ids_dev, X=self.X_dev, y=self.y_dev, swapped=True)
                 self.dev_dataloader = DataLoader(dataset=self.dev_dataset, batch_size=int(params["batch_size"]), collate_fn=self.dev_dataset.collate_fn, sampler=SequentialSampler(self.dev_dataset), num_workers=0)
         if params["do_test"]:
-            self.test_dataset = self.model.tokenize(data=self.X_test)
-            self.test_dataset = NLIDataset(X=self.test_dataset, labels=self.y_test, ids=self.ids_test, device=self.device)
+            self.test_dataset = self.build_dataset(ids=self.ids_test, X=self.X_test, y=self.y_test, swapped=True)
             self.test_dataloader = DataLoader(dataset=self.test_dataset, batch_size=int(params["batch_size"]), collate_fn=self.test_dataset.collate_fn, sampler=SequentialSampler(self.test_dataset), num_workers=0)
 
         # Either training, development, or test data (or some combination) may be provided
@@ -176,7 +188,13 @@ class Trainer:
         print()
 
         return ids, X, y
-    
+
+    def build_dataset(self, ids: np.ndarray, X: np.ndarray, y: Optional[np.ndarray], swapped: bool) -> NLIDataset:
+        """Tokenize the pairs and, if requested, the same pairs in swapped order (text2, text1)."""
+        encodings = self.model.tokenize(data=X)
+        swapped_encodings = self.model.tokenize(data=X[:, ::-1]) if swapped else None
+        return NLIDataset(X=encodings, X_swapped=swapped_encodings, labels=y, ids=ids, device=self.device)
+
     def train_loop(self) -> None:
         lr = float(self.params["lr"])
         weight_decay = float(self.params["wd"])
@@ -204,17 +222,27 @@ class Trainer:
             num_training_steps=total_training_steps,
         )
 
+        consistency_weight = float(self.params["consistency_weight"])
+
         print("\nStarting training loop:")
 
         for epoch in range(num_epochs):
             print(f"\n>>> Epoch {epoch + 1}/{num_epochs}")
             self.model.train()
             epoch_loss = 0.0
+            epoch_penalty = 0.0
 
             for batch in tqdm(self.train_dataloader):
                 optimizer.zero_grad()
                 outputs: SequenceClassifierOutput = self.model.forward(batch=batch, device=self.device)
                 loss: torch.Tensor = outputs.loss
+                if consistency_weight > 0:
+                    # Consistency loss: also run each pair in swapped order (B, A), without using any label for it,
+                    # and penalize disagreement with the prediction for (A, B) under the reversal rule.
+                    swapped_logits: torch.Tensor = self.model.forward(batch=batch["swapped"], device=self.device).logits
+                    penalty: torch.Tensor = self.reversal_penalty(logits=outputs.logits, swapped_logits=swapped_logits)
+                    loss = loss + consistency_weight * penalty
+                    epoch_penalty += penalty.item()
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(parameters=self.model.parameters(), max_norm=1.0)
                 optimizer.step()
@@ -223,6 +251,8 @@ class Trainer:
 
             avg_loss = epoch_loss / train_data_len
             print(f"Epoch {epoch + 1} average loss: {avg_loss:.4f}")
+            if consistency_weight > 0:
+                print(f"Epoch {epoch + 1} average consistency penalty: {epoch_penalty / train_data_len:.4f} (weight {consistency_weight:g})")
 
             if self.params["do_dev"]:
                 results:Dict[str, Union[float, np.ndarray]] = self.evaluation_loop(partition="dev", print_results=True)
@@ -242,6 +272,20 @@ class Trainer:
             print(f"Saving model in path: {self.params['save_path']}")
             self.model.save(path=str(self.params["save_path"]))
 
+    def reversal_penalty(self, logits: torch.Tensor, swapped_logits: torch.Tensor) -> torch.Tensor:
+        """Consistency penalty between the predictions for (A, B) and for the swapped pair (B, A).
+
+        The probabilities for (B, A) are first mapped back to the labels of (A, B): forward and backward swap,
+        equivalence and negative/other stay. The penalty is the symmetric KL divergence between the two
+        distributions, averaged over the batch. It is zero when the two predictions agree under the reversal rule.
+        """
+        log_p = torch.log_softmax(logits, dim=-1)
+        log_q_swapped = torch.log_softmax(swapped_logits, dim=-1)
+        log_q = torch.cat([log_q_swapped[:, i:i + 1] for i in self.reverse_index], dim=-1)
+        kl_p_q = torch.nn.functional.kl_div(input=log_q, target=log_p, log_target=True, reduction="batchmean")
+        kl_q_p = torch.nn.functional.kl_div(input=log_p, target=log_q, log_target=True, reduction="batchmean")
+        return 0.5 * (kl_p_q + kl_q_p)
+
     def evaluation_loop(self, partition: str, print_results: bool) -> Optional[Dict[str, Union[float, np.ndarray]]]:
         self.model.eval()
         if partition == "test":
@@ -255,13 +299,19 @@ class Trainer:
         preds: List[int] = []
         labels: Optional[List[int]] = []
         ids: List[str] = []
-        
+        probs: List[np.ndarray] = []
+        swapped_probs: List[np.ndarray] = []
+
         with torch.no_grad():
             for batch in tqdm(dataloader):
                 outputs: SequenceClassifierOutput = self.model.forward(batch=batch, device=self.device)
                 logits: torch.Tensor = outputs.logits
                 batch_preds:List[int] = torch.argmax(input=logits, dim=-1).cpu().numpy().tolist()
                 preds.extend(batch_preds)
+                probs.append(torch.softmax(logits, dim=-1).cpu().numpy())
+                if "swapped" in batch:
+                    swapped_logits: torch.Tensor = self.model.forward(batch=batch["swapped"], device=self.device).logits
+                    swapped_probs.append(torch.softmax(swapped_logits, dim=-1).cpu().numpy())
 
                 ids.extend(batch["ids"])
 
@@ -276,6 +326,7 @@ class Trainer:
                 decoded_labels: np.ndarray = label_encoder.inverse_transform(y=np.array(labels).ravel())
                 if self.params["optuna"] is None:
                     prediction_path = self.write_predictions(ids=ids, labels=decoded_preds, partition=partition)
+                    self.write_probabilities(prediction_path=prediction_path, ids=ids, probs=probs, swapped_probs=swapped_probs)
                     self.score_official_predictions(prediction_path=prediction_path, partition=partition)
 
                 print(f"\nEvaluation results on {partition} set:")
@@ -314,6 +365,7 @@ class Trainer:
                 preds = label_encoder.inverse_transform(y=np.array(preds).ravel())
                 if self.params["optuna"] is None:
                     prediction_path = self.write_predictions(ids=ids, labels=preds, partition=partition)
+                    self.write_probabilities(prediction_path=prediction_path, ids=ids, probs=probs, swapped_probs=swapped_probs)
                     self.score_official_predictions(prediction_path=prediction_path, partition=partition)
 
                 for id, sent, pred in zip(ids, sentences, preds):
@@ -335,6 +387,18 @@ class Trainer:
 
         print(f"Predictions written to: {output_path}")
         return output_path
+
+    def write_probabilities(self, prediction_path: Path, ids: List[str], probs: List[np.ndarray], swapped_probs: List[np.ndarray]) -> None:
+        """Save the label probabilities next to the predictions file: p_<label> for each pair (A, B) and, when the
+        swapped order was run, swapped_p_<label> for (B, A). Used for swap-and-average and the error analysis."""
+        frame = pd.DataFrame(data=np.concatenate(probs), columns=[f"p_{label}" for label in self.labels])
+        if swapped_probs:
+            swapped = pd.DataFrame(data=np.concatenate(swapped_probs), columns=[f"swapped_p_{label}" for label in self.labels])
+            frame = pd.concat([frame, swapped], axis=1)
+        frame.insert(loc=0, column="instance_id", value=ids)
+        path = prediction_path.with_name(prediction_path.name.replace("predictions_", "probabilities_", 1))
+        frame.to_csv(path, index=False)
+        print(f"Probabilities written to: {path}")
 
     def score_official_predictions(self, prediction_path: Path, partition: str) -> None:
         reference_path = self.params["reference_path"]

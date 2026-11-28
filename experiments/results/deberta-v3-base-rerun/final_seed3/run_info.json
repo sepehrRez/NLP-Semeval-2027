@@ -1,0 +1,12 @@
+{
+  "setting": {
+    "model": "microsoft/deberta-v3-base",
+    "lr": 2e-05,
+    "epochs": 6,
+    "max_epochs": 6,
+    "seed": 3,
+    "extra": []
+  },
+  "minutes": 8.18,
+  "finished": "2026-11-27 11:00"
+}

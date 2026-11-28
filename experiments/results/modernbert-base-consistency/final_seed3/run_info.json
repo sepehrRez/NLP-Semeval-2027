@@ -1,0 +1,13 @@
+{
+  "setting": {
+    "model": "answerdotai/ModernBERT-base",
+    "lr": 2e-05,
+    "epochs": 6,
+    "max_epochs": 6,
+    "seed": 3,
+    "extra": [],
+    "consistency_weight": 0.1
+  },
+  "minutes": 10.87,
+  "finished": "2026-11-27 15:30"
+}

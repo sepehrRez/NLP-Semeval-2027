@@ -156,7 +156,7 @@ Additionally, per-example scores such as F1 cannot capture inconsistency, where 
 
 Unlike HANS, DiCo-NLI was not designed so that heuristics fail systematically, so its scores cannot show whether a model relies on syntactic heuristics rather than meaning. However, DiCo-NLI does directly measure inconsistency: SoftCons checks, for each reversible pair, whether the two answers are compatible with each other, even if both are wrong. This covers consistency when the phrases are reversed but misses other logical rules such as transitivity.
 
-\todo{Once the method and analysis are final, add how they relate to this work, e.g.\ whether we enforce consistency during training (like Li et al.) or at prediction time, and point to our shortcut analysis.}
+\todo{Our consistency loss applies the idea of \citet{li-etal-2019-logic} to DiCo-NLI's reversal rule: each training pair is also run in the opposite order, which needs no label, and a penalty grows when the two predictions break the rule. Unlike contradiction, which keeps its label when the sentences are swapped, entailment changes direction (forward becomes backward), and our penalty compares whole probability distributions rather than the probability of one label. We also enforce the rule at prediction time instead, by averaging the predictions for the two orders, and compare the two approaches. Once the analysis is final, point to our shortcut analysis here.}
 
 % -----------------------------------------------------------------------------
 \section{System Overview}
@@ -166,8 +166,16 @@ Unlike HANS, DiCo-NLI was not designed so that heuristics fail systematically, s
 \subsection{Fine-tuned Encoders}
 \todo{The baseline from the organizers' starter kit: a pretrained encoder reads text1 and text2 as one input, and a classification head on the first token predicts one of the four labels. Name the encoders you compare, e.g.\ BERT, RoBERTa, DeBERTaV3 and ModernBERT.}
 
-\subsection{Consistency-Aware Inference}
-\todo{Your own method, with equations, and why it should help the consistency scores.}
+\subsection{Enforcing the Reversal Rule}
+Let $p$ and $q$ be the label distributions the model predicts for $x$ and $x^{r}$. Both of our methods compare $p$ with $\tilde{q}$, which is $q$ with the \FWD{} and \BWD{} entries swapped: a consistency loss during training (Eq.~\ref{eq:loss}) and swap-and-average at prediction time (Eq.~\ref{eq:swapavg}).
+\begin{align}
+  \tilde{q}_\ell &= q_{\mathrm{Rev}(\ell)}, \quad \text{with } \mathrm{Rev}(\NEG) = \NEG \nonumber \\
+  \mathcal{L} &= \mathrm{CE}(p, y) \nonumber \\
+  &\quad + \lambda \cdot \tfrac{1}{2}\big[\mathrm{KL}(p \,\|\, \tilde{q}) + \mathrm{KL}(\tilde{q} \,\|\, p)\big] \label{eq:loss} \\
+  \hat{y} &= \arg\max_{\ell}\ \tfrac{1}{2}\big(p_\ell + \tilde{q}_\ell\big) \label{eq:swapavg}
+\end{align}
+
+\todo{Explain both methods in your own words (see Section 4 of \texttt{experiments/paper\_notes.md}): the swapped pair needs no label; CE is the usual cross-entropy, and $\lambda$ weights the penalty, which is averaged over the batch ($\lambda = 0$ gives the starter kit's training); swap-and-average needs no retraining and makes the answers for $x$ and $x^{r}$ mirror each other. Say why each should help the consistency scores.}
 
 \subsection{Additional Systems}
 \todo{Optional, e.g.\ an LLM prompted zero- or few-shot. The full prompt goes in Appendix~\ref{app:prompts}.}
@@ -199,39 +207,55 @@ Unlike HANS, DiCo-NLI was not designed so that heuristics fail systematically, s
     \textbf{System} & \textbf{W-F1} & \textbf{SoftCons} & \textbf{HardCons} \\
     \midrule
     \multicolumn{4}{@{}l}{\textit{Baselines}} \\
-    Majority class                 & -- & -- & -- \\
-    Longer phrase entails shorter  & -- & -- & -- \\
+    Majority class                 & 0.129 & 0.000 & 0.000 \\
+    Longer phrase entails shorter  & 0.467 & 1.000 & 0.614 \\
     \midrule
     \multicolumn{4}{@{}l}{\textit{Fine-tuned encoders}} \\
-    BERT-base        & -- & -- & -- \\
-    RoBERTa-base     & -- & -- & -- \\
-    DeBERTa-v3-base  & -- & -- & -- \\
-    ModernBERT-base  & -- & -- & -- \\
-    \midrule
-    \multicolumn{4}{@{}l}{\textit{Our system}} \\
-    \todo{name}      & -- & -- & -- \\
+    BERT-base        & 0.715 $\pm$ 0.013 & 0.764 $\pm$ 0.020 & 0.693 $\pm$ 0.010 \\
+    RoBERTa-base     & 0.743 $\pm$ 0.014 & 0.817 $\pm$ 0.012 & 0.733 $\pm$ 0.006 \\
+    ModernBERT-base  & 0.764 $\pm$ 0.016 & 0.789 $\pm$ 0.010 & 0.732 $\pm$ 0.012 \\
+    DeBERTa-v3-base  & 0.830 $\pm$ 0.003 & 0.868 $\pm$ 0.009 & 0.824 $\pm$ 0.009 \\
     \bottomrule
   \end{tabular}
-  \caption{Track~1 dev results, mean $\pm$ standard deviation over \todo{N} seeds. W-F1: weighted F1.}
+  \caption{Track~1 dev results. Encoders: mean $\pm$ standard deviation over three seeds (1, 2 and 3); the baselines need no training. W-F1: weighted F1.}
   \label{tab:main}
 \end{table*}
 
-\begin{table}[t]
+\begin{table*}[t]
   \centering
   \small
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{@{}lccc@{}}
+  \begin{tabular}{@{}lccccc@{}}
     \toprule
-    \textbf{Variant} & \textbf{W-F1} & \textbf{SoftCons} & \textbf{HardCons} \\
+    \textbf{Condition} & $\lambda$ & \textbf{Epochs} & \textbf{W-F1} & \textbf{SoftCons} & \textbf{HardCons} \\
     \midrule
-    Full system                       & -- & -- & -- \\
-    \quad $-$ \todo{component}        & -- & -- & -- \\
-    \quad $-$ \todo{component}        & -- & -- & -- \\
+    \multicolumn{6}{@{}l}{\textit{BERT-base}} \\
+    Baseline             & --  & 4 & 0.715 $\pm$ 0.013 & 0.764 $\pm$ 0.020 & 0.693 $\pm$ 0.010 \\
+    + consistency loss   & 1   & 5 & 0.711 $\pm$ 0.023 & 0.780 $\pm$ 0.023 & 0.691 $\pm$ 0.028 \\
+    + swap-and-average   & --  & 4 & 0.723 $\pm$ 0.011 & 0.865 $\pm$ 0.025 & 0.751 $\pm$ 0.013 \\
+    + both               & 1   & 5 & 0.708 $\pm$ 0.017 & 0.840 $\pm$ 0.013 & 0.720 $\pm$ 0.025 \\
+    \midrule
+    \multicolumn{6}{@{}l}{\textit{RoBERTa-base}} \\
+    Baseline             & --  & 6 & 0.743 $\pm$ 0.014 & 0.817 $\pm$ 0.012 & 0.733 $\pm$ 0.006 \\
+    + consistency loss   & 0.1 & 6 & 0.754 $\pm$ 0.013 & 0.817 $\pm$ 0.009 & 0.739 $\pm$ 0.009 \\
+    + swap-and-average   & --  & 6 & 0.764 $\pm$ 0.014 & 0.898 $\pm$ 0.009 & 0.795 $\pm$ 0.015 \\
+    + both               & 0.1 & 6 & 0.762 $\pm$ 0.017 & 0.878 $\pm$ 0.015 & 0.779 $\pm$ 0.015 \\
+    \midrule
+    \multicolumn{6}{@{}l}{\textit{ModernBERT-base}} \\
+    Baseline             & --  & 6 & 0.764 $\pm$ 0.016 & 0.789 $\pm$ 0.010 & 0.732 $\pm$ 0.012 \\
+    + consistency loss   & 0.1 & 6 & 0.762 $\pm$ 0.015 & 0.769 $\pm$ 0.013 & 0.714 $\pm$ 0.020 \\
+    + swap-and-average   & --  & 6 & 0.770 $\pm$ 0.010 & 0.901 $\pm$ 0.008 & 0.795 $\pm$ 0.009 \\
+    + both               & 0.1 & 6 & 0.767 $\pm$ 0.021 & 0.848 $\pm$ 0.006 & 0.767 $\pm$ 0.018 \\
+    \midrule
+    \multicolumn{6}{@{}l}{\textit{DeBERTa-v3-base}} \\
+    Baseline             & --  & 6 & 0.830 $\pm$ 0.003 & 0.868 $\pm$ 0.009 & 0.824 $\pm$ 0.009 \\
+    + consistency loss   & 1   & 5 & 0.821 $\pm$ 0.009 & 0.890 $\pm$ 0.004 & 0.836 $\pm$ 0.006 \\
+    + swap-and-average   & --  & 6 & 0.828 $\pm$ 0.002 & 0.911 $\pm$ 0.002 & 0.848 $\pm$ 0.006 \\
+    + both               & 1   & 5 & 0.823 $\pm$ 0.006 & 0.917 $\pm$ 0.014 & 0.851 $\pm$ 0.008 \\
     \bottomrule
   \end{tabular}
-  \caption{Ablations on Track~1 dev. Each row removes one component from the full system.}
+  \caption{Ablation on Track~1 dev, mean $\pm$ standard deviation over three seeds. \textit{Baseline}: the same runs as in Table~\ref{tab:main}. \textit{+ consistency loss}: trained with Eq.~\ref{eq:loss}, with $\lambda$ and the number of epochs tuned on validation. \textit{+ swap-and-average}: the baseline models, predicting with Eq.~\ref{eq:swapavg}. \textit{+ both}: the consistency-loss models, predicting with Eq.~\ref{eq:swapavg}. RoBERTa's consistency-loss rows average seeds 1, 2 and 4, because its seed-3 run failed to train.}
   \label{tab:ablation}
-\end{table}
+\end{table*}
 
 % -----------------------------------------------------------------------------
 \section{Analysis}
@@ -268,8 +292,9 @@ Unlike HANS, DiCo-NLI was not designed so that heuristics fail systematically, s
 % ACL asks authors to disclose AI assistance beyond minor polishing. Keep this
 % statement complete and accurate as the project continues.
 \section*{Acknowledgments}
-We used Claude Opus 5.5 (Anthropic), an AI assistant, through Claude Code to set up the software environment, adapt the organizers' starter kit to run on an Apple-Silicon GPU, draft a project plan, create the \LaTeX{} skeleton of this paper, and revise the Related Work section.
-\todo{Add any later AI use (code, analysis, writing), and thank anyone who helped.}
+\todo{We used Claude Opus 5.5 (Anthropic), an AI assistant, through Claude Code to set up the software environment, adapt the organizers' starter kit to run on an Apple-Silicon GPU, draft a project plan, create the \LaTeX{} skeleton of this paper, and revise the Related Work section. Claude also wrote the experiment code (the validation split, the training runner, the baselines, our consistency loss, and swap-and-average, which it suggested), ran the experiments, wrote notes summarizing the results, and drafted the equations in the System Overview, and the result tables.
+Also, we used Claude to help refine and rephrase writing throughout the paper (not to write it for us, but to make it clearer and improve the quality).
+Check this statement, add any later AI use (analysis, writing), and thank anyone who helped.}
 
 \bibliography{custom}
 

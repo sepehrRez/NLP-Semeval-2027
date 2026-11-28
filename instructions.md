@@ -78,16 +78,17 @@ About a day in total, most of it the laptop training unattended. Keep it plugged
 - **Fine-tuned encoders:** BERT, RoBERTa, DeBERTa-v3 and ModernBERT.
 - **Output:** the main results table.
 
-**3. Your idea, a consistency loss: ~1 h of coding, ~2 h of runs**
+**3. Your idea, a consistency loss: ~1 h of coding, ~5–6 h of unattended runs**
 
 This adapts Li et al. (2019)'s symmetry loss to DiCo-NLI's directional rule.
 
 - **How it works:** for each training pair (A, B), the model also sees the swapped pair (B, A), created on the fly. A penalty grows when the two predictions disagree, after swapping the forward and backward probabilities of the second. Total loss = cross-entropy + λ × penalty.
 - **Why it's interesting:** the swapped pairs need no labels, so the loss also covers `NEGATIVE_OTHER` items, which appear in one direction only. Li et al. applied the idea to contradiction, which reads the same both ways. Here, the label must *change* when the pair is swapped (forward ↔ backward).
-- **Watch out:** predicting `EQUIVALENCE` for everything is perfectly consistent, so a large λ can push the model that way. Tune λ on the validation set (e.g. 0.1 vs 1) and watch F1.
+- **Watch out:** predicting `EQUIVALENCE` for everything is perfectly consistent, so a large λ can push the model that way. Tune λ on the validation set (we try 0.1, 1 and 10) and watch F1.
 - **Expectations:** the training data already has both directions with correct labels, so the gains may be small. A small or zero gain is still a valid result if you analyze it honestly. The baseline does leave room: 32 of 277 dev pairs were inconsistent.
-- **Scope:** the main model only (likely DeBERTa-v3), with 3 seeds.
-- **Output:** the ablation table, with three rows: the baseline, the baseline plus the consistency loss, and swap-and-average as a cheap extra. Swap-and-average runs the model on the swapped pair at prediction time, swaps its forward and backward probabilities, and averages with the original prediction, without any retraining. Comparing consistency enforced at training time with consistency enforced at prediction time gives the paper a good discussion point.
+- **Scope:** all four models, with 3 seeds each. Each model keeps its step-2 learning rate. λ and the number of epochs are tuned on validation by weighted F1, as in step 2, never by the consistency scores.
+- **Output:** the ablation table. For each model, the baseline and the baseline plus the consistency loss, each scored as is and with swap-and-average, a cheap extra. Swap-and-average runs the model on the swapped pair at prediction time, swaps its forward and backward probabilities, and averages with the original prediction, without any retraining. The step-2 models weren't saved, so each baseline is retrained once with its step-2 setting to get swap-and-average. Comparing consistency enforced at training time with consistency enforced at prediction time gives the paper a good discussion point.
+- **Run:** `caffeinate -is bash experiments/run_step3.sh`
 
 **4. Analysis (20 pts): ~1 h**
 
@@ -138,9 +139,9 @@ Submit the starter kit with your additions: the split script, the runner, the co
 
 **About the example in `latex/task_proposal_v2/`:** it uses the right template (the official ACL style files) and is 6 pages long, but it's the wrong kind of paper. It's the organizers' *task proposal*, so its title and sections (data, tracks, schedule, organizers) don't fit a system paper. Reuse its LaTeX setup (style files, bibliography), not its structure. The pilot paper is an LREC paper, so use it for content, not format.
 
-**Your skeleton:** [starter_kit/paper/acl_latex.tex](starter_kit/paper/acl_latex.tex) follows this structure. Red `[TODO: …]` markers show what you still need to write, and a checklist at the top of the file lists the submission requirements.
+**Your skeleton:** [starter_kit/paper/main.tex](starter_kit/paper/acl_latex.tex) follows this structure. Red `[TODO: …]` markers show what you still need to write, and a checklist at the top of the file lists the submission requirements.
 
-**Writing tool:** upload these four files to a new Overleaf project: `acl_latex.tex`, `custom.bib`, `acl.sty` and `acl_natbib.bst`. Leave out `acl_lualatex.tex`, which is an alternative template for a different compiler and won't build with Overleaf's default. To build locally instead, run `tectonic acl_latex.tex` in that folder.
+**Writing tool:** upload these four files to a new Overleaf project: `main.tex`, `custom.bib`, `acl.sty` and `acl_natbib.bst`. Leave out `acl_lualatex.tex`, which is an alternative template for a different compiler and won't build with Overleaf's default. To build locally instead, run `tectonic main.tex` in that folder.
 
 ## Still to decide
 
