@@ -22,7 +22,7 @@ The validation set contains 192 reversible pairs, which are the pairs that count
 
 **Overlap:** 9 of the 264 validation phrase pairs also appear in the train part under a different `pair_id`. These are the same phrases occurring in different source sentences. The official split has the same property: 7 of 381 dev phrase pairs also appear in train. We keep them, as the organizers do.
 
-**Data we did not use:**
+**Data we did not use** (not mentioned in the paper; we only used the provided training and dev data):
 
 - PhrasIS, which the task rules ban because it contains the test pairs.
 - The trial data, because 64 of its pairs also appear in dev.
@@ -82,7 +82,7 @@ We changed the starter kit only so that it runs on this hardware:
 | ModernBERT-base | 2e-5 | 6 | 0.764 ± 0.016 | 0.789 ± 0.010 | 0.732 ± 0.012 |
 | DeBERTa-v3-base | 2e-5 | 6 | 0.830 ± 0.003 | 0.868 ± 0.009 | 0.824 ± 0.009 |
 
-**First training**, for an appendix table. It has the same settings and seeds. RoBERTa's seed-2 run failed in this training, so its row averages seeds 1, 3 and 4 (see **Failed run** below). The paper should say that each encoder was trained twice and that all tables in the main text use the second training.
+**First training**, not shown in the paper; the numbers stay in the repository. It has the same settings and seeds. RoBERTa's seed-2 run failed in this training, so its row averages seeds 1, 3 and 4 (see **Failed run** below). The paper doesn't mention the first training: all its tables use the second.
 
 | System | Weighted F1 | SoftCons | HardCons |
 |---|---:|---:|---:|
@@ -120,7 +120,7 @@ Our rule is that a run that predicts the same label for every item has failed. T
 **Files** (in `experiments/results/`):
 
 - `summary.csv`: one row per model (and, from section 4, per condition), with the chosen setting, its validation F1, the dev mean ± std, and the number of failed runs.
-- `<model>/tuning.csv`: validation scores for every learning rate and epoch, for an appendix table or a learning-curve figure.
+- `<model>/tuning.csv`: validation scores for every learning rate and epoch. Not in the paper; only the chosen settings are.
 - `<model>/final.csv`: the first training's dev scores for each seed, with a `failed` column. RoBERTa's has four rows, with seed 2 marked as failed. The main table's encoder rows come from `<model>-rerun/final.csv` (section 4).
 - `baselines/baselines.csv`: the two baselines.
 
@@ -136,13 +136,14 @@ caffeinate -is uv run python experiments/run_model.py FacebookAI/roberta-base   
 
 These commands do the tuning and the first training. The main table's encoder rows come from the first part of `experiments/run_step3.sh` (section 4), which trains the chosen settings again.
 
-**Citations to add:** `custom.bib` only has the Related Work papers so far. Take the BibTeX entries from the ACL Anthology or arXiv:
+**Citations:** the four encoders are in `custom.bib`, checked against the ACL Anthology and arXiv, and cited in the System Overview:
 
-- BERT: Devlin et al. (2019), "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding".
-- RoBERTa: Liu et al. (2019), "RoBERTa: A Robustly Optimized BERT Pretraining Approach".
-- DeBERTa-v3: He et al. (2023), "DeBERTaV3: Improving DeBERTa using ELECTRA-Style Pre-Training with Gradient-Disentangled Embedding Sharing".
-- ModernBERT: Warner et al., "Smarter, Better, Faster, Longer: A Modern Bidirectional Encoder for Fast, Memory Efficient, and Long Context Finetuning and Inference".
-- For the failed run: Mosbach et al. (2021), "On the Stability of Fine-tuning BERT: Misconceptions, Explanations, and Strong Baselines".
+- BERT: `devlin-etal-2019-bert` (NAACL 2019).
+- RoBERTa: `liu2019roberta` (arXiv 2019).
+- ModernBERT: `warner2024modernbert` (arXiv 2024).
+- DeBERTa-v3: `he2023debertav3` (ICLR 2023).
+
+If the paper discusses the failed runs, also cite Mosbach et al. (2021), "On the Stability of Fine-tuning BERT: Misconceptions, Explanations, and Strong Baselines". It isn't in `custom.bib` yet.
 
 ## 4. Consistency loss and swap-and-average → System Overview, Results
 
@@ -186,7 +187,7 @@ Our consistency loss applies the idea of \citet{li-etal-2019-logic} to DiCo-NLI'
 
 The last two columns are both the best validation weighted F1 of a single training run on the train part, with seed 42 and the same learning rate, so the only difference between them is the loss. "With the loss" is the run with the chosen λ, at the epoch in the Epochs column. "Without the loss" is the section-3 tuning run (λ = 0), at its own best epoch: 4 for BERT and 6 for the others. So on validation, the loss beat training without it only for DeBERTa-v3, and only by 0.004. RoBERTa and ModernBERT chose the smallest weight (0.1) and the last epoch (6), which the runner flags as grid edges. A smaller weight would only move closer to λ = 0, which scored higher still, so we did not extend the grid.
 
-**Baselines retrained:** the section-3 models weren't saved, and swap-and-average needs a trained model. So each model's section-3 setting was trained again with seeds 1, 2 and 3, this time saving the probabilities for both orders. The main table (section 3) and the ablation both use this second training. The first training differs slightly (see **Reproducibility**) and goes in an appendix.
+**Baselines retrained:** the section-3 models weren't saved, and swap-and-average needs a trained model. So each model's section-3 setting was trained again with seeds 1, 2 and 3, this time saving the probabilities for both orders. The main table (section 3) and the ablation both use this second training. The first training differs slightly (see **Reproducibility**), and the paper doesn't mention it.
 
 **Ablation** on the official dev set, mean ± standard deviation over three seeds. Per model:
 
@@ -235,16 +236,17 @@ The pair-level numbers in points 2, 3 and 6 are computed by `experiments/analysi
 
 One tuning run also fell into the "equivalence for everything" solution the plan warned about. RoBERTa with λ = 1 predicted backward entailment for every validation item after epoch 1, then equivalence for every item after epoch 2 (SoftCons 1.000, F1 0.110). It never recovered: its best validation F1 was 0.358, and it never predicted negative/other. Validation chose λ = 0.1 for RoBERTa, so this run doesn't affect any reported result.
 
-**Reproducibility:** the second training used the same code, settings and seeds as the first (section 3), but only one of the twelve runs reproduced its first-training scores exactly (DeBERTa-v3, seed 1). The others differed by up to 0.022 F1. Each model's mean F1 moved by 0.002 (DeBERTa-v3) to 0.018 (RoBERTa), about one standard deviation or less. The reason: on the Apple GPU, PyTorch has no deterministic version of some operations (it warns about this for the backward pass of the embedding layer), so training isn't exactly repeatable even with a fixed seed. For the paper, mention this in Experimental Setup, and treat differences below about 0.02 F1 as within what retraining alone produces. This is also why every table in the main text uses the second training: the main table and the ablation then show the same baseline runs.
+**Reproducibility:** the second training used the same code, settings and seeds as the first (section 3), but only one of the twelve runs reproduced its first-training scores exactly (DeBERTa-v3, seed 1). The others differed by up to 0.022 F1. Each model's mean F1 moved by 0.002 (DeBERTa-v3) to 0.018 (RoBERTa), about one standard deviation or less. The reason: on the Apple GPU, PyTorch has no deterministic version of some operations (it warns about this for the backward pass of the embedding layer), so training isn't exactly repeatable even with a fixed seed. The paper's Experimental Setup says training on this GPU isn't exactly repeatable, citing PyTorch's documentation (`pytorch-reproducibility` in `custom.bib`). When writing Results, treat differences below about 0.02 F1 as within what retraining alone produces. Every table uses the second training, so the main table and the ablation show the same baseline runs.
 
 **For the paper's tables and sections:**
 
 - **Already in `main.tex`:**
-  - the idea for the Related Work paragraph on Li et al., inside a TODO for you to write in your own words;
+  - the last Related Work paragraph, relating our methods to Li et al.;
   - the equations, in the System Overview subsection now called "Enforcing the Reversal Rule" (explaining them in words is still a TODO);
-  - the main results table and the 2 × 2 ablation table, both filled in from the second training. In the compiled paper they are Tables 3 and 4, because the label and data tables come first.
-  - The AI statement in the Acknowledgments now covers this.
-- In Experimental Setup, say that each encoder was trained twice with the same settings and seeds, and that all tables in the main text use the second training. Put the first training (section 3) in an appendix.
+  - the hyperparameter table (`tab:hyperparams`, in Experimental Setup): each model's chosen setting without and with the consistency loss, with its validation F1. Its caption is a TODO.
+  - the main results table and the 2 × 2 ablation table, both filled in from the second training. `analysis.py` generates the rows of all three tables.
+  - The paper's AI Disclosure section covers this.
+- The paper doesn't mention the first training. All its tables use the second.
 - We dropped the skeleton's "Our system" row from the main table. Dev is our test set, so naming whichever combination scored best on dev would overstate it. The main table compares the baselines and the encoders, and the ablation table presents the method. (If we later submit to the real SemEval test phase, that is when to pick a single system.)
 - For Limitations: λ was tuned with one seed, and two models chose the edge of the λ grid. RoBERTa at 5e-5 is unstable (2 of 11 final runs failed). Training on the Apple GPU isn't exactly repeatable.
 
@@ -334,7 +336,7 @@ We dropped the plan to tag 50 errors by hand, and the paper's Manual Inspection 
 
 `errors_for_review.csv` gives, for each of the 50 items, the two phrases, the gold label, each seed's prediction, the model's confidence, the reverse item's gold label and prediction, the rule's answer and swap-and-average's answer. Use it if you want to swap an example. The three are listed in `EXAMPLE_ERRORS` in `analysis.py`, which writes their table rows to `paper_tables.tex`.
 
-### λ and seeds (for Results or an appendix)
+### λ and seeds (for Results if there is room; otherwise leave them out)
 
 12. **λ trade-off** (`lambda_tradeoff.csv`, validation, one run per weight with seed 42; λ = 0 is the section-3 tuning run):
     - At λ = 10, validation SoftCons was the highest of all weights for DeBERTa-v3 (0.922, vs. 0.865 without the loss), BERT (0.865 vs. 0.818) and ModernBERT (0.854 vs. 0.823). But F1 dropped to 0.811, 0.683 and 0.652.

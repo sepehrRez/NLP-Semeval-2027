@@ -18,7 +18,7 @@ The code and results behind our CSCI 5832 paper, [`starter_kit/paper/main.tex`](
   - everything in this folder;
   - [`starter_kit/run_track1.sh`](../starter_kit/run_track1.sh) and the paper in [`starter_kit/paper/`](../starter_kit/paper/);
   - the changes to the starter kit listed below.
-- **AI use:** we wrote this code with help from Claude (Anthropic), an AI assistant, through Claude Code. The paper's Acknowledgments say what it did.
+- **AI use:** we wrote this code with help from Claude (Anthropic), an AI assistant, through Claude Code. The paper's AI Disclosure section says what it did.
 
 **Our changes to the starter kit:**
 
@@ -57,11 +57,11 @@ Paths in the last column are under `experiments/` unless they start with `starte
 |---|---|---|
 | Main results (`tab:main`) | Baselines: `results/baselines/`. Encoders: `results/<model>-rerun/final.csv`, the mean and standard deviation over seeds | steps 2 and 4 |
 | Ablation (`tab:ablation`) | `results/<model>-rerun/final.csv` and `results/<model>-consistency/final.csv`; the `swapavg_*` columns are the swap-and-average scores | step 4 |
-| The rows of both tables, as LaTeX | `results/analysis/paper_tables.tex` | step 5 |
+| The rows of the main results and ablation tables, as LaTeX | `results/analysis/paper_tables.tex` | step 5 |
 | Confusion matrix (`fig:confusion`) | `starter_kit/paper/figures/confusion_deberta.pdf` | step 5 |
 | Example errors (`tab:examples`) | the items in `EXAMPLE_ERRORS` in `analysis.py`, picked from `results/analysis/errors_for_review.csv`; their rows are in `paper_tables.tex` | step 5 |
 | Analysis section | the CSV files in `results/analysis/`, described in `paper_notes.md`, section 5 | step 5 |
-| Tuning, and the first training (appendix) | `results/<model>/tuning.csv`, `results/<model>/final.csv` and `results/<model>-consistency/tuning.csv` | steps 3 and 4 |
+| Hyperparameter selection (`tab:hyperparams`) | the full tuning grids in `results/<model>/tuning.csv` and `results/<model>-consistency/tuning.csv` (`results/summary.csv` lists the same choices); the rows are in `paper_tables.tex` | steps 3–5 |
 
 `results/summary.csv` has one row per model and condition, with the chosen setting and the mean and standard deviation of each score, rounded to four decimals. The paper's tables round the full-precision per-seed scores in the `final.csv` files instead, so a value can differ from `summary.csv` by 0.001.
 

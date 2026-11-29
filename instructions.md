@@ -2,7 +2,7 @@
 
 CSCI 5832 course project on SemEval-2027 Task 2 (DiCo-NLI), Track 1 (English).
 
-> **About this file:** Claude Opus 5.5 (Anthropic), an AI assistant used through Claude Code, wrote these notes on 26 November 2026 as planning guidance for this project. They are kept in the repository to be transparent about AI use. The paper's Acknowledgments section also discloses it.
+> **About this file:** Claude Opus 5.5 (Anthropic), an AI assistant used through Claude Code, wrote these notes on 26 November 2026 as planning guidance for this project. They are kept in the repository to be transparent about AI use. The paper's AI Disclosure section also discloses it.
 
 ## What's provided vs. what you do
 
@@ -112,7 +112,7 @@ Submit the starter kit with your additions: the split script, the runner, the co
 
 - Add a README that maps each table to the command that produces it, and say which parts the organizers wrote.
 - Keep final predictions and scores in a folder that git tracks, because `starter_kit/results/` is ignored.
-- Keep the AI-use statement in the paper's Acknowledgments up to date as Claude helps with the code.
+- Keep the paper's AI Disclosure section up to date as Claude helps with the code.
 
 **Optional, only if time allows:** a DeBERTa already trained on general NLI data, or an LLM prompted without fine-tuning (run locally with MLX).
 
@@ -132,10 +132,10 @@ Submit the starter kit with your additions: the split script, the runner, the co
   - Experimental Setup: data splits, preprocessing, hyperparameter tuning, tool versions, and metrics.
   - Results: official scores, ablations, and error analysis.
   - Conclusion.
-  - Optional: a Limitations section (standard in ACL papers) and an appendix for hyperparameters and extra results.
+  - Optional: a Limitations section (standard in ACL papers). We decided against appendices: each piece of information is either in the main text or left out, so the hyperparameters go in Experimental Setup.
 - **Results:** report several runs, ablations and comparisons with baselines, and give enough detail to reproduce your system.
 - **Citations:** cite the task description paper. It isn't published yet, so use a placeholder citation for now.
-- **Length:** SemEval's own limit is 5 pages, plus references and appendices. The class asks for 5–8, so follow the class. If you later submit to SemEval itself, move the extra material to the appendix.
+- **Length:** SemEval's own limit is 5 pages, plus references and appendices. The class asks for 5–8, so follow the class. A later SemEval submission would have to be cut to 5 pages.
 
 **About the example in `latex/task_proposal_v2/`:** it uses the right template (the official ACL style files) and is 6 pages long, but it's the wrong kind of paper. It's the organizers' *task proposal*, so its title and sections (data, tracks, schedule, organizers) don't fit a system paper. Reuse its LaTeX setup (style files, bibliography), not its structure. The pilot paper is an LREC paper, so use it for content, not format.
 

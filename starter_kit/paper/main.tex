@@ -16,10 +16,11 @@
 %   - The introduction states the data language (English) and gives the code URL.
 %   - Results cover several seeds, the baselines and ablations.
 %   - Every number in the paper comes from committed code and result files.
-%   - The AI-assistance statement in the Acknowledgments is complete.
+%   - The AI Disclosure section is complete.
 %   - No red [TODO] markers remain (search this file for "\todo").
-%   - The main text is 5-8 pages. In ACL style, references and appendices do not
-%     count towards the page limit; check how your instructor counts.
+%   - The main text is 5-8 pages. In ACL style, the references and the Limitations
+%     section do not count towards the page limit; check how your instructor counts.
+%   - No appendices: each piece of information is either in the main text or left out.
 % =============================================================================
 
 % "final" gives the camera-ready layout with author names. Do not use "review":
@@ -42,6 +43,10 @@
 \usepackage{amssymb}   % \mathbb
 \usepackage{xcolor}
 
+% Cross-references: \autoref{key} prints "Table 3", "Figure 1" or "Eq. 4", and the
+% whole phrase is the link (with \ref, only the number is).
+\renewcommand{\equationautorefname}{Eq.}
+
 % Visible placeholder: every \todo{...} prints in red in the PDF.
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 
@@ -53,7 +58,7 @@
 
 % Replace TeamName with your team's name, and use a title that says what is
 % distinctive about your approach.
-\title{TeamName at SemEval-2027 Task 2: Descriptive Title of Your System}
+\title{SemEval-2027 Task 2}
 
 % Add co-authors with \And (different institution) or \and (same institution).
 \author{Victor Jimenez \\
@@ -90,7 +95,7 @@ Our code is available at \url{https://github.com/sepehrRez/NLP-Semeval-2027}.
 % SemEval: describe the input, the output, the data (language, genre, size)
 % and the track you entered.
 
-\todo{Describe the task in your own words: the input, the four labels (Table~\ref{tab:labels}), where the phrases come from (image captions and news headlines from PhrasIS), the track (Track~1, English), and the data sizes (Table~\ref{tab:data}).}
+\todo{Describe the task in your own words: the input, the four labels (\autoref{tab:labels}), where the phrases come from (image captions and news headlines from PhrasIS), the track (Track~1, English), and the data sizes (\autoref{tab:data}).}
 
 \begin{table}[t]
   \centering
@@ -114,25 +119,32 @@ Our code is available at \url{https://github.com/sepehrRez/NLP-Semeval-2027}.
   \small
   \begin{tabular}{@{}lrrrrrr@{}}
     \toprule
-    \textbf{Split} & \FWD & \BWD & \EQ & \NEG & \textbf{Total} & \textbf{Pairs} \\
+    \textbf{Split} & \FWD & \BWD & \EQ & \NEG & \textbf{Total} & \textbf{Pairs}$^{*}$ \\
     \midrule
     Train & 881 & 881 & 802 & 478 & 3{,}042 & 1{,}282 \\
     Dev   & 190 & 190 & 174 & 106 & 660     & 277 \\
     \bottomrule
   \end{tabular}
-  \caption{Track~1 instances per label. Pairs: reversible source pairs, which appear in both directions and count towards SoftCons and HardCons.}
+  \par\smallskip
+  {\footnotesize $^{*}$Reversible source pairs, which appear in both directions.\par}
+  \caption{Track~1 instances per label.}
   \label{tab:data}
 \end{table}
 
 \subsection{Evaluation}
+To assess the accuracy of the model, three different scores at used:
+\begin{itemize}
+    \item \textbf{F1:} Captures how correct the model is overall by averaging 
+    \item \textbf{SoftCons:} SoftCons measures the consistency in the model. To do this, SoftCons evaluated whether the model predicts both reversible pair's elements consistently, and EQ/NEG as EQ/NEG. Consequently, a model could have incorrectly predicted every single reversible pair, yet have a 1.0 SoftCons score, because this score abstracts how consistent the model is, not how good it is at predicting.
+    \item \textbf{HardCons:} HardCons adds a layer of correctness on top of SoftCons. That is, HardCons computes how many reversible pairs are correctly predicted both ways. HardCons is the strictest of the scores, evaluating how good and consistent the model is.
+\end{itemize}
 
-Let $f(x)$ be a system's prediction for instance $x$, $y$ its gold label, $x^{r}$ the same pair in the opposite direction, and $\mathrm{Rev}$ the reversal map in Table~\ref{tab:labels}. With sums over the $N$ reversible pairs $(x, x^{r})$ \citep{dico-nli-2027-task}:
+These scores are formally defined as:
+Let $f(x)$ be a system's prediction for instance $x$, $y$ its gold label, $x^{r}$ the same pair in the opposite direction, and $\mathrm{Rev}$ the reversal map in \autoref{tab:labels}. With sums over the $N$ reversible pairs $(x, x^{r})$ \citep{dico-nli-2027-task}:
 \begin{align}
   \mathrm{SoftCons} &= \frac{1}{N} \sum \mathbb{I}\big[ f(x) = \mathrm{Rev}(f(x^{r})) \big] \\
   \mathrm{HardCons} &= \frac{1}{N} \sum \mathbb{I}\big[ f(x) = y \wedge f(x^{r}) = y^{r} \big]
 \end{align}
-
-\todo{Explain in your own words what each score captures, and that weighted F1 is computed over all four labels.}
 
 \subsection{Related Work}
 % Rubric: "a section created with decent effort summarizing prior work".
@@ -157,7 +169,7 @@ Additionally, per-example scores such as F1 cannot capture inconsistency, where 
 
 Unlike HANS, DiCo-NLI was not designed so that heuristics fail systematically, so its scores cannot show whether a model relies on syntactic heuristics rather than meaning. However, DiCo-NLI does directly measure inconsistency: SoftCons checks, for each reversible pair, whether the two answers are compatible with each other, even if both are wrong. This covers consistency when the phrases are reversed but misses other logical rules such as transitivity.
 
-\todo{Our consistency loss applies the idea of \citet{li-etal-2019-logic} to DiCo-NLI's reversal rule: each training pair is also run in the opposite order, which needs no label, and a penalty grows when the two predictions break the rule. Unlike contradiction, which keeps its label when the sentences are swapped, entailment changes direction (forward becomes backward), and our penalty compares whole probability distributions rather than the probability of one label. We also enforce the rule at prediction time instead, by averaging the predictions for the two orders, and compare the two approaches. Once the analysis is final, point to our shortcut analysis here.}
+To address inconsistency, we test two methods. The first, following \citet{li-etal-2019-logic}, adds a penalty at training time that grows the more the predictions for the two orders of a pair disagree. The second method averages the predictions for the two orders of a pair at prediction time.
 
 % -----------------------------------------------------------------------------
 \section{System Overview}
@@ -165,39 +177,101 @@ Unlike HANS, DiCo-NLI was not designed so that heuristics fail systematically, s
 % re-implement your system.
 
 \subsection{Fine-tuned Encoders}
-\todo{The baseline from the organizers' starter kit: a pretrained encoder reads text1 and text2 as one input, and a classification head on the first token predicts one of the four labels. Name the encoders you compare, e.g.\ BERT, RoBERTa, DeBERTaV3 and ModernBERT.}
 
-\subsection{Enforcing the Reversal Rule}
-Let $p$ and $q$ be the label distributions the model predicts for $x$ and $x^{r}$. Both of our methods compare $p$ with $\tilde{q}$, which is $q$ with the \FWD{} and \BWD{} entries swapped: a consistency loss during training (Eq.~\ref{eq:loss}) and swap-and-average at prediction time (Eq.~\ref{eq:swapavg}).
+Since our goal is to classify how two phrases are related, we opted for encoder models, which are the architecture of choice for text classification and the DiCo-NLI pilot study found to be the strongest on this task \citep{apaolaza2026assessing}. Specifically, we picked four models that we could fine-tune locally: BERT \citep{devlin-etal-2019-bert}, RoBERTa \citep{liu2019roberta}, ModernBERT \citep{warner2024modernbert} and DeBERTa-v3 \citep{he2023debertav3}.
+
+Following the organizers' starter kit, each model reads both phrases of a pair as a single input, joined by separator tokens and preceded by a classification token.
+
+\subsection{Consistency}
+Given an input pair $x = (A, B)$, its reverse is $x^{r} = (B, A)$. For outputs, we extend the reversal map of \autoref{tab:labels} to all four labels:
+\begin{equation}
+  \mathrm{Rev}(\ell) =
+  \begin{cases}
+    \BWD & \text{if } \ell = \FWD, \\
+    \FWD & \text{if } \ell = \BWD, \\
+    \EQ  & \text{if } \ell = \EQ, \\
+    \NEG & \text{if } \ell = \NEG.
+  \end{cases}\label{eq:rev}
+\end{equation}
+A model is inconsistent on a pair when $f(x^{r}) \neq \mathrm{Rev}(f(x))$.
+
+\subsubsection{Consistency Penalty}
+To teach consistency to the model, we add an inconsistency penalty during training. This penalty compares the model's probabilities for the two orders of a pair. After swapping the forward and backward probabilities of the reversed pair, a consistent model gives the same probabilities for both orders, $p$ and $\tilde{q}$. The penalty measures how far apart they are with the Kullback--Leibler divergence (KL) in both directions, and we add it to the usual cross-entropy loss (CE):
 \begin{align}
-  \tilde{q}_\ell &= q_{\mathrm{Rev}(\ell)}, \quad \text{with } \mathrm{Rev}(\NEG) = \NEG \nonumber \\
   \mathcal{L} &= \mathrm{CE}(p, y) \nonumber \\
-  &\quad + \lambda \cdot \tfrac{1}{2}\big[\mathrm{KL}(p \,\|\, \tilde{q}) + \mathrm{KL}(\tilde{q} \,\|\, p)\big] \label{eq:loss} \\
-  \hat{y} &= \arg\max_{\ell}\ \tfrac{1}{2}\big(p_\ell + \tilde{q}_\ell\big) \label{eq:swapavg}
+  &\quad + \lambda \cdot \tfrac{1}{2}\big[\mathrm{KL}(p \,\|\, \tilde{q}) + \mathrm{KL}(\tilde{q} \,\|\, p)\big] \label{eq:loss}
 \end{align}
+$\lambda$ is a hyperparameter that sets how much the penalty counts.
 
-\todo{Explain both methods in your own words (see Section 4 of \texttt{experiments/paper\_notes.md}): the swapped pair needs no label; CE is the usual cross-entropy, and $\lambda$ weights the penalty, which is averaged over the batch ($\lambda = 0$ gives the starter kit's training); swap-and-average needs no retraining and makes the answers for $x$ and $x^{r}$ mirror each other. Say why each should help the consistency scores.}
+\subsubsection{Swap-and-Average}
+At prediction time, we run the model on both $x$ and $x^{r}$, and average:
+\begin{align*}
+  \text{\FWD{} probability} &= \tfrac{1}{2}\big(p_{\text{\FWD}}(x) + p_{\text{\BWD}}(x^{r})\big) \\
+  \text{\BWD{} probability} &= \tfrac{1}{2}\big(p_{\text{\BWD}}(x) + p_{\text{\FWD}}(x^{r})\big)
+\end{align*}
 
-\subsection{Additional Systems}
-\todo{Optional, e.g.\ an LLM prompted zero- or few-shot. The full prompt goes in Appendix~\ref{app:prompts}.}
+Formally:
+\begin{equation}
+  \hat{y} = \arg\max_{\ell}\ \tfrac{1}{2}\big(p_\ell(x) + p_{\mathrm{Rev}(\ell)}(x^{r})\big) \label{eq:swapavg}
+\end{equation}
+This method guarantees consistency for all the predictions\footnote{By our definition (\autoref{eq:rev}), a pair answered \NEG{} in both orders is consistent. The task's SoftCons counts such a pair as inconsistent.}, because each pair will now either be right or wrong in both directions.
 
 % -----------------------------------------------------------------------------
 \section{Experimental Setup}
 % SemEval: data splits, preprocessing, hyperparameter tuning, external tools
 % (versions and URLs in a footnote), and evaluation measures.
 
-\todo{Data splits: hold out part of train as a validation set, grouped by \texttt{pair\_id} so both directions of a pair stay together. Tune and pick epochs on it, and evaluate on the official dev set only at the end. The official test set is not released until January 2027.}
+\subsection{Hardware and Software}
+We ran the experiments on a MacBook Air with an Apple M4 chip (10-core GPU, 24\,GB of memory), training on its GPU through PyTorch's MPS backend, with Python 3.12, PyTorch 2.15.0 and Hugging Face Transformers 5.24.1 on macOS 27.2.1. Training on this GPU is not exactly repeatable, even with a fixed seed \citep{pytorch-reproducibility}.
 
-\todo{Training details: optimizer, learning-rate schedule, batch size, epochs, and number of seeds (report mean $\pm$ standard deviation). Full values in Appendix~\ref{app:hyperparams}.}
+\subsection{Data} Since we do not have the test data available, we used the \texttt{dev} data as our test data. For our validation set, we took the training data and performed a random 85/15 split of training and validation. When splitting, we kept both directions of each pair in the same set. Otherwise, the model could train on one direction of a pair and be validated on the other, artificially increasing the validation scores used to choose the hyperparameters. This validation set allowed us to select the hyperparameters: the learning rate, the number of epochs, and for the consistency loss, the weight $\lambda$ of its penalty. Once the hyperparameters were selected, we trained the final models on the full training set.
 
-\todo{Hardware and software: Apple M4 GPU through PyTorch MPS, PyTorch and Hugging Face Transformers, with versions and URLs in a footnote.}
+\subsection{Hyperparameter Selection}
+We selected the hyperparameters of every model in two stages, scoring the validation set after every epoch. In the first stage, without the consistency loss, we trained one 6-epoch run for each of three learning rates: 1e-5, 2e-5 and 5e-5. In the second stage, keeping each model's best learning rate, we trained one 6-epoch run for each of three values of $\lambda$: $0.1$, $1$ and $10$. In both stages, we chose the configuration with the best label-weighted F1 on validation. \autoref{tab:hyperparams} shows the chosen configurations for both the baseline and the model with the consistency loss.
 
-\todo{The shared-task rules you followed: no PhrasIS data, no training on the trial data (it overlaps with dev), and no use of the data-file structure as a feature.}
+We kept the other hyperparameters fixed for all models, at common values for fine-tuning encoders: the AdamW optimizer, a batch size of 16, a weight decay of 0.01, a dropout of 0.1, a learning rate that rises linearly over the first 10\% of steps and then decays linearly, gradient clipping at 1.0, and inputs of at most 128 tokens.
 
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    & \multicolumn{3}{c}{\textbf{Baseline}} & \multicolumn{3}{c}{\textbf{+ consistency loss}} \\
+    \cmidrule(lr){2-4} \cmidrule(l){5-7}
+    \textbf{Model} & \textbf{LR} & \textbf{Ep.} & \textbf{F1} & $\lambda$ & \textbf{Ep.} & \textbf{F1} \\
+    \midrule
+    BERT         & 5e-5 & 4 & 0.748 & 1 & 5 & 0.734 \\
+    RoBERTa      & 5e-5 & 6 & 0.780 & 0.1 & 6 & 0.764 \\
+    ModernBERT   & 2e-5 & 6 & 0.778 & 0.1 & 6 & 0.768 \\
+    DeBERTa-v3   & 2e-5 & 6 & 0.827 & 1 & 5 & 0.831 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Hyperparameters chosen for each model and the validation label-weighted F1 they achieved. Searched: learning rate (LR) 1e-5, 2e-5 or 5e-5, then $\lambda$ = 0.1, 1 or 10 with the chosen learning rate; 1--6 epochs (Ep.) in both.}
+  \label{tab:hyperparams}
+\end{table}
+
+\subsection{Training}
+With the chosen configurations, we trained two versions of every model on the full training set: the baseline, and the model with the consistency loss, which keeps the baseline's learning rate but has its own number of epochs and $\lambda$. After training, we evaluated each version with and without swap-and-average. In total, we tested four configurations of every model: the baseline, with the consistency loss, with swap-and-average, and with both.
+
+Each version was trained with three different seeds, which set the classifier's initial weights, the order of the training data and dropout, and we report the mean $\pm$ standard deviation of the scores. With certain seeds, the model ended up always predicting the same label. When this happened, we considered the seed failed and replaced the run with one using a fourth seed, which was needed once (\autoref{tab:ablation}). As in tuning, the learning-rate schedule is set to 6 epochs, but training stops at the chosen epoch.
+
+\subsection{Baselines}
+To make sure that our models learn more than simple guesses, we also evaluated two simple algorithms: The majority-class baseline always predicts the most common label in the training data. The longer-phrase baseline compares the numbers of words $|A|$ and $|B|$ in the two phrases:
+\begin{equation*}
+  \mathrm{rule}(A, B) =
+  \begin{cases}
+    \FWD & \text{if } |A| > |B|, \\
+    \BWD & \text{if } |A| < |B|, \\
+    \EQ  & \text{if } |A| = |B|.
+  \end{cases}
+\end{equation*}
+It never predicts \NEG{}.
+  
 % -----------------------------------------------------------------------------
 \section{Results}
 
-\todo{Describe the main results (Table~\ref{tab:main}) and the ablations (Table~\ref{tab:ablation}): which models do best, and what the consistency scores show beyond F1.}
+\todo{Describe the main results (\autoref{fig:confusion} \autoref{tab:main}) and the ablations (\autoref{tab:ablation}): which models do best, and what the consistency scores show beyond F1.}
 
 % Full page width (table*) leaves room for "mean ± std" in every cell.
 \begin{table*}[t]
@@ -218,7 +292,7 @@ Let $p$ and $q$ be the label distributions the model predicts for $x$ and $x^{r}
     DeBERTa-v3-base  & 0.830 $\pm$ 0.003 & 0.868 $\pm$ 0.009 & 0.824 $\pm$ 0.009 \\
     \bottomrule
   \end{tabular}
-  \caption{Track~1 dev results. Encoders: mean $\pm$ standard deviation over three seeds (1, 2 and 3); the baselines need no training. W-F1: weighted F1.}
+  \caption{Track~1 dev results. Encoders: mean $\pm$ standard deviation over three seeds (1, 2 and 3). W-F1: label-weighted F1.}
   \label{tab:main}
 \end{table*}
 
@@ -254,7 +328,7 @@ Let $p$ and $q$ be the label distributions the model predicts for $x$ and $x^{r}
     + both               & 1   & 5 & 0.823 $\pm$ 0.006 & 0.917 $\pm$ 0.014 & 0.851 $\pm$ 0.008 \\
     \bottomrule
   \end{tabular}
-  \caption{Ablation on Track~1 dev, mean $\pm$ standard deviation over three seeds. \textit{Baseline}: the same runs as in Table~\ref{tab:main}. \textit{+ consistency loss}: trained with Eq.~\ref{eq:loss}, with $\lambda$ and the number of epochs tuned on validation. \textit{+ swap-and-average}: the baseline models, predicting with Eq.~\ref{eq:swapavg}. \textit{+ both}: the consistency-loss models, predicting with Eq.~\ref{eq:swapavg}. RoBERTa's consistency-loss rows average seeds 1, 2 and 4, because its seed-3 run failed to train.}
+  \caption{Ablation on Track~1 dev, mean $\pm$ standard deviation over three seeds. \textit{Baseline}: the same runs as in \autoref{tab:main}. \textit{+ consistency loss}: trained with \autoref{eq:loss}, with $\lambda$ and the number of epochs tuned on validation. \textit{+ swap-and-average}: the baseline models, predicting with \autoref{eq:swapavg}. \textit{+ both}: the consistency-loss models, predicting with \autoref{eq:swapavg}. RoBERTa's consistency-loss rows average seeds 1, 2 and 4, because its seed-3 run failed to train.}
   \label{tab:ablation}
 \end{table*}
 
@@ -264,12 +338,12 @@ Let $p$ and $q$ be the label distributions the model predicts for $x$ and $x^{r}
 % experiments). SemEval: "analysis of your system's behavior beyond the overall scores".
 
 \subsection{Error Analysis}
-\todo{Per-label scores and the confusion matrix (Figure~\ref{fig:confusion}): which labels get confused, and how often the direction is wrong. Then the three example errors (Table~\ref{tab:examples}), one per main error type.}
+\todo{Per-label scores and the confusion matrix (\autoref{fig:confusion}): which labels get confused, and how often the direction is wrong. Then the three example errors (\autoref{tab:examples}), one per main error type.}
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{figures/confusion_deberta.pdf}
-  \caption{\todo{Caption: the DeBERTa-v3 baseline's confusion matrix on dev, three seeds pooled. Rows are gold labels with their number of items, and each cell is the share of its row. See Section 5 of \texttt{experiments/paper\_notes.md}.}}
+  \caption{Confusion matrix of the DeBERTa-v3 baseline on dev, with its three seeds pooled. Rows are gold labels, with their number of items. Each cell is the share of the row that received that prediction.}
   \label{fig:confusion}
 \end{figure}
 
@@ -286,7 +360,7 @@ Let $p$ and $q$ be the label distributions the model predicts for $x$ and $x^{r}
     at the train station & at the station & \FWD & \EQ \\
     \bottomrule
   \end{tabular}
-  \caption{\todo{Caption: three errors that the DeBERTa-v3 baseline makes with all three seeds, one per main error type: a relation missed, a relation invented, and equivalence vs.\ entailment. See Section 5 of \texttt{experiments/paper\_notes.md}.}}
+  \caption{Three errors that the DeBERTa-v3 baseline makes with all three seeds, one for each main error type: a relation missed, a relation invented, and equivalence confused with entailment.}
   \label{tab:examples}
 \end{table}
 
@@ -302,48 +376,26 @@ Let $p$ and $q$ be the label distributions the model predicts for $x$ and $x^{r}
 
 % Standard in ACL papers; it does not count towards the page limit.
 \section*{Limitations}
-\todo{E.g.\ English only, results on the dev set rather than the official test set, a single hardware setup, and the size of the training data.}
+Even though this project has provided insight into logical relationship prediction between two sentences, it is met with a few shortfalls:
+\begin{itemize}
+    \item \textbf{Language:} We only experimented with Track~1, limiting ourselves to English. It would be interesting to study how different languages change the results.
+    \item \textbf{Limited Data:} Since the official test set has not been released, we used the dev set as our test set and held out part of the training data for validation, so tuning used less training data than the final models.
+    \item \textbf{SoftCons:} SoftCons counted predicting both orders of a pair as negative/other as inconsistent, even though this is logically consistent. This might have hidden the possible SoftCons improvements that the consistency loss could have offered.
+\end{itemize}
 
-% ACL asks authors to disclose AI assistance beyond minor polishing. Keep this
-% statement complete and accurate as the project continues.
-\section*{Acknowledgments}
-\todo{We used Claude Opus 5.5 (Anthropic), an AI assistant, through Claude Code to set up the software environment, adapt the organizers' starter kit to run on an Apple-Silicon GPU, draft a project plan, create the \LaTeX{} skeleton of this paper, and revise the Related Work section. Claude also wrote the experiment code (the validation split, the training runner, the baselines, our consistency loss, and swap-and-average, which it suggested), ran the experiments, wrote notes summarizing the results, and drafted the equations in the System Overview, and the result tables.
-Also, we used Claude to help refine and rephrase writing throughout the paper (not to write it for us, but to make it clearer and improve the quality).
-Check this statement, add any later AI use (analysis, writing), and thank anyone who helped.}
+\section*{AI Disclosure}
+We used Anthropic's Claude Opus 5.5, an AI assistant, to assist us throughout the development of this project. Namely, we used it for:
+\begin{itemize}
+    \item \textbf{Environment:} We used it to set up the environment and adapt the starter kit to run on Apple's GPU.
+    \item \textbf{Plan:} We used it to draft a plan of the steps to take. This plan can be found in \texttt{instructions.md} at the root of our \href{https://github.com/sepehrRez/NLP-Semeval-2027}{GitHub repository}. In addition, we used it to create the outline of the paper.
+    \item \textbf{Related Work:} We used it to search for related papers that we used for the related work section.
+    \item \textbf{Code:} We used Claude to write the experiment code. We told it what we needed, \textit{i.e.} the validation split, the training runner, the consistency loss (our idea), and swap-and-average (which Claude suggested), and it wrote the Python scripts and ran the experiments.
+    \item \textbf{Analysis:} Claude proposed different analyses metrics, which we studied and incorporated the ones we found most relevant.
+    \item \textbf{Experiment Notes:} After every step, Claude wrote the experiment notes in \texttt{experiments/paper\_notes.md}, found in our \href{https://github.com/sepehrRez/NLP-Semeval-2027}{GitHub repository}. We checked them and guided Claude to rewrite the sections that were not clear enough.
+    \item \textbf{Figures, Tables \& Formulas:} We used Claude to generate the figure, the \LaTeX{} formulas and tables that we used in the paper.
+    \item \textbf{Text Refinement:} As required by the assignment, \textbf{we did not use any AI to generate the paper or entire sections for us}. Instead, we used it to refine, rephrase, and correct our writing. In addition, we used it to fact-check our statements.
+\end{itemize}
 
 \bibliography{custom}
-
-\appendix
-
-\section{Hyperparameters}
-\label{app:hyperparams}
-
-\todo{Search space and selected values for each model (Table~\ref{tab:hyperparams}).}
-
-\begin{table}[h]
-  \centering
-  \small
-  \begin{tabular}{@{}lll@{}}
-    \toprule
-    \textbf{Hyperparameter} & \textbf{Search space} & \textbf{Selected} \\
-    \midrule
-    Learning rate          & -- & -- \\
-    Batch size             & -- & -- \\
-    Epochs                 & -- & -- \\
-    Warmup ratio           & -- & -- \\
-    Weight decay           & -- & -- \\
-    Dropout                & -- & -- \\
-    Max.\ sequence length  & -- & -- \\
-    Seeds                  & -- & -- \\
-    \bottomrule
-  \end{tabular}
-  \caption{Hyperparameters for \todo{model}.}
-  \label{tab:hyperparams}
-\end{table}
-
-\section{Prompts}
-\label{app:prompts}
-
-\todo{Only if you use an LLM: the exact prompt(s) and decoding settings.}
 
 \end{document}
