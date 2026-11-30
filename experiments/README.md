@@ -55,11 +55,10 @@ Paths in the last column are under `experiments/` unless they start with `starte
 
 | In the paper (LaTeX label) | Numbers | Made by |
 |---|---|---|
-| Main results (`tab:main`) | Baselines: `results/baselines/`. Encoders: `results/<model>-rerun/final.csv`, the mean and standard deviation over seeds | steps 2 and 4 |
-| Ablation (`tab:ablation`) | `results/<model>-rerun/final.csv` and `results/<model>-consistency/final.csv`; the `swapavg_*` columns are the swap-and-average scores | step 4 |
-| The rows of the main results and ablation tables, as LaTeX | `results/analysis/paper_tables.tex` | step 5 |
+| Results and ablation (`tab:main`, one table that also carries `tab:ablation`) | Baselines: `results/baselines/`. Encoders: `results/<model>-rerun/final.csv` and `results/<model>-consistency/final.csv`, the mean and standard deviation over seeds; the `swapavg_*` columns are the swap-and-average scores | steps 2 and 4 |
+| The rows of that table, as LaTeX | `results/analysis/paper_tables.tex` | step 5 |
 | Confusion matrix (`fig:confusion`) | `starter_kit/paper/figures/confusion_deberta.pdf` | step 5 |
-| Example errors (`tab:examples`) | the items in `EXAMPLE_ERRORS` in `analysis.py`, picked from `results/analysis/errors_for_review.csv`; their rows are in `paper_tables.tex` | step 5 |
+| Example errors (quoted in the text of the Error Analysis section; no table) | the items in `EXAMPLE_ERRORS` in `analysis.py`, picked from `results/analysis/errors_for_review.csv` | step 5 |
 | Analysis section | the CSV files in `results/analysis/`, described in `paper_notes.md`, section 5 | step 5 |
 | Hyperparameter selection (`tab:hyperparams`) | the full tuning grids in `results/<model>/tuning.csv` and `results/<model>-consistency/tuning.csv` (`results/summary.csv` lists the same choices); the rows are in `paper_tables.tex` | steps 3–5 |
 
