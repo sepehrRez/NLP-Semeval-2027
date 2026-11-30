@@ -72,30 +72,24 @@
 \maketitle
 
 \begin{abstract}
-\todo{Four to six sentences: the task, your approach, your main dev results (weighted F1, SoftCons, HardCons), and the main finding of your analysis.}
+In SemEval-2027 Task 2, a system labels how two short phrases are related, and every related pair is also given in the reverse order, where the two labels have to match. On the English track, we fine-tuned BERT, RoBERTa, ModernBERT and DeBERTa-v3, and tried a consistency loss during training and swap-and-average at prediction time. DeBERTa-v3 was the best model (weighted F1 0.830, SoftCons 0.868, HardCons 0.824), reaching 0.828, 0.911 and 0.848 with swap-and-average. Swap-and-average raised SoftCons and HardCons in all 24 runs with no extra training, while the consistency loss only clearly helped DeBERTa-v3. Most errors involve the \NEG{} label, and only 1--4\% get the direction wrong.
 \end{abstract}
 
 % -----------------------------------------------------------------------------
 \section{Introduction}
-% SemEval guidance: about one paragraph per point. Cite the task paper here.
 
-\todo{The task and why it matters: systems label an ordered pair of English phrases and must give compatible answers when the pair is swapped (cite \texttt{dico-nli-2027-task}), a reversal stress test inspired by the Reversal Curse (cite \texttt{berglund2024reversal}).}
+In DiCo-NLI \citep{dico-nli-2027-task}, a system labels a pair of short English phrases, and the same pair also appears in the reverse order. The two labels have to fit together: an equivalent pair stays equivalent, and a \FWD{} pair becomes \BWD{}. A model can label pairs well in one order and still contradict itself when the order is flipped, so the task is a stress test inspired by the Reversal Curse \citep{berglund2024reversal}, although here the model sees both phrases. We only took part in Track~1 (English).
 
-\todo{Your main strategy, in a few sentences.}
-
-\todo{Your key results, how they compare with the baselines, and what the analysis shows.}
+We started from the organizers' starter kit and fine-tuned BERT \citep{devlin-etal-2019-bert}, RoBERTa \citep{liu2019roberta}, ModernBERT \citep{warner2024modernbert} and DeBERTa-v3 \citep{he2023debertav3}. To make the two orders agree, we tried a consistency loss based on \citet{li-etal-2019-logic}, a KL penalty added during training, and swap-and-average, which combines the predictions for both orders at test time without retraining. Swap-and-average improved consistency for every model, while the loss only clearly helped DeBERTa-v3, our best model.
 
 Our code is available at \url{https://github.com/sepehrRez/NLP-Semeval-2027}.
-\todo{Make sure the repository is public before submitting.}
 
 % -----------------------------------------------------------------------------
 \section{Background}
 
 \subsection{Task and Data}
-% SemEval: describe the input, the output, the data (language, genre, size)
-% and the track you entered.
 
-\todo{Describe the task in your own words: the input, the four labels (\autoref{tab:labels}), where the phrases come from (image captions and news headlines from PhrasIS), the track (Track~1, English), and the data sizes (\autoref{tab:data}).}
+Each input is an ordered pair of short English phrases, text1 and text2 (about ten tokens per pair), and the output is one of the labels in \autoref{tab:labels}. The phrases are chunks from PhrasIS, built from image captions and news headlines in the iSTS tradition \citep{agirre-etal-2016-semeval-2016}. Pairs with a reversible label (\FWD{}, \BWD{}, \EQ{}) appear in both orders, and every other PhrasIS label becomes \NEG{}, which appears only once. The training set has 3,042 items (1,282 reversible pairs) and the dev set 660 (277), as shown in \autoref{tab:data}. The test set is not released yet, and we did not use PhrasIS or the trial data.
 
 \begin{table}[t]
   \centering
@@ -132,15 +126,13 @@ Our code is available at \url{https://github.com/sepehrRez/NLP-Semeval-2027}.
 \end{table}
 
 \subsection{Evaluation}
-To assess the accuracy of the model, three different scores at used:
+To evaluate the models, the task uses three scores:
 \begin{itemize}
-    \item \textbf{F1:} Captures how correct the model is overall by averaging 
-    \item \textbf{SoftCons:} SoftCons measures the consistency in the model. To do this, SoftCons evaluated whether the model predicts both reversible pair's elements consistently, and EQ/NEG as EQ/NEG. Consequently, a model could have incorrectly predicted every single reversible pair, yet have a 1.0 SoftCons score, because this score abstracts how consistent the model is, not how good it is at predicting.
-    \item \textbf{HardCons:} HardCons adds a layer of correctness on top of SoftCons. That is, HardCons computes how many reversible pairs are correctly predicted both ways. HardCons is the strictest of the scores, evaluating how good and consistent the model is.
+    \item \textbf{Weighted F1:} how well the model labels individual items. It averages the F1 score of each of the four labels, weighting each label by how many items have it.
+    \item \textbf{SoftCons:} how consistent the model is. For each reversible pair, it checks whether the two answers are compatible: \FWD{} with \BWD{}, or \EQ{} with \EQ{}. Any \NEG{} answer makes the pair inconsistent\footnote{SoftCons and HardCons only count reversible pairs, so \NEG{} items, which have no reversed copy, are left out.}. Since SoftCons does not measure correctness, but rather consistency, a model can be wrong on every pair and still score 1.0 (\autoref{tab:main}).
+    \item \textbf{HardCons:} adds correctness on top of SoftCons: it is the share of reversible pairs whose two answers are both right. It is the strictest score, since it requires a model to be both correct and consistent.
 \end{itemize}
-
-These scores are formally defined as:
-Let $f(x)$ be a system's prediction for instance $x$, $y$ its gold label, $x^{r}$ the same pair in the opposite direction, and $\mathrm{Rev}$ the reversal map in \autoref{tab:labels}. With sums over the $N$ reversible pairs $(x, x^{r})$ \citep{dico-nli-2027-task}:
+Formally, let $f(x)$ be the prediction for an item $x$, $y$ its gold label, $x^{r}$ the same pair in the opposite order, and $\mathrm{Rev}$ the reversal map in \autoref{tab:labels}. Over the $N$ reversible pairs \citep{dico-nli-2027-task}:
 \begin{align}
   \mathrm{SoftCons} &= \frac{1}{N} \sum \mathbb{I}\big[ f(x) = \mathrm{Rev}(f(x^{r})) \big] \\
   \mathrm{HardCons} &= \frac{1}{N} \sum \mathbb{I}\big[ f(x) = y \wedge f(x^{r}) = y^{r} \big]
@@ -271,37 +263,17 @@ It never predicts \NEG{}.
 % -----------------------------------------------------------------------------
 \section{Results}
 
-\todo{Describe the main results (\autoref{fig:confusion} \autoref{tab:main}) and the ablations (\autoref{tab:ablation}): which models do best, and what the consistency scores show beyond F1.}
-
 % Full page width (table*) leaves room for "mean ± std" in every cell.
-\begin{table*}[t]
-  \centering
-  \small
-  \begin{tabular}{@{}lccc@{}}
-    \toprule
-    \textbf{System} & \textbf{W-F1} & \textbf{SoftCons} & \textbf{HardCons} \\
-    \midrule
-    \multicolumn{4}{@{}l}{\textit{Baselines}} \\
-    Majority class                 & 0.129 & 0.000 & 0.000 \\
-    Longer phrase entails shorter  & 0.467 & 1.000 & 0.614 \\
-    \midrule
-    \multicolumn{4}{@{}l}{\textit{Fine-tuned encoders}} \\
-    BERT-base        & 0.715 $\pm$ 0.013 & 0.764 $\pm$ 0.020 & 0.693 $\pm$ 0.010 \\
-    RoBERTa-base     & 0.743 $\pm$ 0.014 & 0.817 $\pm$ 0.012 & 0.733 $\pm$ 0.006 \\
-    ModernBERT-base  & 0.764 $\pm$ 0.016 & 0.789 $\pm$ 0.010 & 0.732 $\pm$ 0.012 \\
-    DeBERTa-v3-base  & 0.830 $\pm$ 0.003 & 0.868 $\pm$ 0.009 & 0.824 $\pm$ 0.009 \\
-    \bottomrule
-  \end{tabular}
-  \caption{Track~1 dev results. Encoders: mean $\pm$ standard deviation over three seeds (1, 2 and 3). W-F1: label-weighted F1.}
-  \label{tab:main}
-\end{table*}
-
 \begin{table*}[t]
   \centering
   \small
   \begin{tabular}{@{}lccccc@{}}
     \toprule
-    \textbf{Condition} & $\lambda$ & \textbf{Epochs} & \textbf{W-F1} & \textbf{SoftCons} & \textbf{HardCons} \\
+    \textbf{System} & $\lambda$ & \textbf{Epochs} & \textbf{W-F1} & \textbf{SoftCons} & \textbf{HardCons} \\
+    \midrule
+    \multicolumn{6}{@{}l}{\textit{Baselines}} \\
+    Majority class                 & -- & -- & 0.129 & 0.000 & 0.000 \\
+    Longer phrase entails shorter  & -- & -- & 0.467 & 1.000 & 0.614 \\
     \midrule
     \multicolumn{6}{@{}l}{\textit{BERT-base}} \\
     Baseline             & --  & 4 & 0.715 $\pm$ 0.013 & 0.764 $\pm$ 0.020 & 0.693 $\pm$ 0.010 \\
@@ -328,51 +300,46 @@ It never predicts \NEG{}.
     + both               & 1   & 5 & 0.823 $\pm$ 0.006 & 0.917 $\pm$ 0.014 & 0.851 $\pm$ 0.008 \\
     \bottomrule
   \end{tabular}
-  \caption{Ablation on Track~1 dev, mean $\pm$ standard deviation over three seeds. \textit{Baseline}: the same runs as in \autoref{tab:main}. \textit{+ consistency loss}: trained with \autoref{eq:loss}, with $\lambda$ and the number of epochs tuned on validation. \textit{+ swap-and-average}: the baseline models, predicting with \autoref{eq:swapavg}. \textit{+ both}: the consistency-loss models, predicting with \autoref{eq:swapavg}. RoBERTa's consistency-loss rows average seeds 1, 2 and 4, because its seed-3 run failed to train.}
-  \label{tab:ablation}
+  \caption{Track~1 dev results of the baselines and the ablation. Encoders: mean $\pm$ standard deviation over three seeds (1, 2 and 3). W-F1: label-weighted F1. \textit{+ consistency loss}: trained with \autoref{eq:loss}, with $\lambda$ and the number of epochs tuned on validation. \textit{+ swap-and-average}: the baseline models, predicting with \autoref{eq:swapavg}. \textit{+ both}: the consistency-loss models, predicting with \autoref{eq:swapavg}. RoBERTa's consistency-loss rows average seeds 1, 2 and 4, because its seed-3 run failed to train.}
+  \label{tab:main}\label{tab:ablation}
 \end{table*}
+
+
+Every encoder does better than both baselines on Weighted F1 and HardCons (\autoref{tab:main}). DeBERTa-v3 has the best scores on all three metrics (0.830/0.868/0.824) and the smallest F1 standard deviation (0.003), and BERT has the worst. ModernBERT has a higher F1 than RoBERTa (0.764 vs.\ 0.743, within seed variation), but RoBERTa has a higher SoftCons (0.817 vs.\ 0.789), so a more accurate model is not always more consistent. The longer-phrase baseline gets a SoftCons of 1.000 by construction but a HardCons of only 0.614, so SoftCons has to be read together with F1 and HardCons.
+
+With swap-and-average, SoftCons rises by 4--11 points and HardCons by 2--6 points for every model and in every run, while Weighted F1 moves by at most 0.02. It never breaks a pair that was right in both directions.
+
+The consistency loss cuts pairs that are right in only one direction by 18--40\%, so the answers agree more often, but it does not reliably improve SoftCons or accuracy. Only DeBERTa-v3 gains clearly in SoftCons (0.868 to 0.890), with a small F1 drop (0.830 to 0.821), and ModernBERT's SoftCons falls (0.789 to 0.769). On top of swap-and-average, the loss lowers the scores of three models (\autoref{sec:consistency}). Enforcing consistency at prediction time worked better than learning it, at no extra training cost.
 
 % -----------------------------------------------------------------------------
 \section{Analysis}
 % Rubric: 20 points for analysing the results (error analysis, follow-up
 % experiments). SemEval: "analysis of your system's behavior beyond the overall scores".
-
 \subsection{Error Analysis}
-\todo{Per-label scores and the confusion matrix (\autoref{fig:confusion}): which labels get confused, and how often the direction is wrong. Then the three example errors (\autoref{tab:examples}), one per main error type.}
+
+For all models, entailment is the easiest, then equivalence, and \NEG{} is the hardest (DeBERTa-v3 F1: \FWD{} 0.886, \BWD{} 0.897, \EQ{} 0.805, \NEG{} 0.652). Of DeBERTa-v3's errors, 45\% predict \NEG{} for a related pair, 26\% predict a relation for a \NEG{} item, 26\% mix up equivalence and entailment, and only 3\% flip the direction (1--4\% for the other models). In \autoref{fig:confusion}, the most common equivalence error is \NEG{} (14\%). Typical errors made with every seed are \textit{at the train station} $\rightarrow$ \textit{at the station}, predicted \EQ{} instead of \FWD{}, and two spellings of \textit{fertiliser plant blast}, predicted \NEG{} instead of \EQ{}.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{figures/confusion_deberta.pdf}
+  \includegraphics[width=0.65\columnwidth]{figures/confusion_deberta.pdf}
   \caption{Confusion matrix of the DeBERTa-v3 baseline on dev, with its three seeds pooled. Rows are gold labels, with their number of items. Each cell is the share of the row that received that prediction.}
   \label{fig:confusion}
 \end{figure}
 
-\begin{table}[t]
-  \centering
-  \small
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.32\columnwidth}>{\raggedright\arraybackslash}p{0.32\columnwidth}cc@{}}
-    \toprule
-    \textbf{text1} & \textbf{text2} & \textbf{Gold} & \textbf{Pred.} \\
-    \midrule
-    of Texas fertiliser plant blast & in Texas fertilizer plant blast & \EQ & \NEG \\ \addlinespace
-    Muslim Brotherhood Supreme Guide & Muslim Brotherhood group & \NEG & \FWD \\ \addlinespace
-    at the train station & at the station & \FWD & \EQ \\
-    \bottomrule
-  \end{tabular}
-  \caption{Three errors that the DeBERTa-v3 baseline makes with all three seeds, one for each main error type: a relation missed, a relation invented, and equivalence confused with entailment.}
-  \label{tab:examples}
-\end{table}
 
-\subsection{Consistency Failures}
-\todo{Which pairs get incompatible answers in the two directions, and why.}
+
+\subsection{Consistency Failures}\label{sec:consistency}
+
+DeBERTa-v3 has 36.7 pairs per run that SoftCons counts as inconsistent. In 21.0 of them (57\%) it predicts \NEG{} in both orders, which is logically consistent but counted as inconsistent because every scored pair has a relation; these pairs are wrong in both directions. The other 15.7 are real contradictions, mostly \NEG{} in only one order (9.0) or equivalence versus entailment (6.3). The consistency loss lowers real contradictions for every model but raises \NEG{}-both pairs for BERT, RoBERTa and ModernBERT. A likely reason, not tested directly, is that related pairs already appear in both orders, so the loss only adds information for \NEG{} items, and it treats \NEG{} in both orders as consistent.
 
 \subsection{Shortcuts}
-\todo{How often each system agrees with the ``longer phrase entails the shorter one'' heuristic, and where it does better (e.g.\ numbers, names, paraphrases).}
+
+The longer-phrase rule is right on 61\% of related dev items, and when lengths differ the longer phrase is the entailing one in 284 of 296 cases. On entailment items where the rule is wrong, DeBERTa-v3 loses 6 points of accuracy (0.894 vs.\ 0.833) and the other models 15--20 points, which suggests that weaker models lean more on length, although same-length entailments may also be harder for other reasons. Still, the models repeat the rule's wrong answer only 8--14\% of the time, so they learn much more than this shortcut.
 
 % -----------------------------------------------------------------------------
 \section{Conclusion}
-\todo{A few sentences: what you built, what you found, and future work.}
+
+We fine-tuned four encoders for DiCo-NLI Track~1, with DeBERTa-v3 the best. Swap-and-average improved consistency for every model, while the consistency loss only clearly helped DeBERTa-v3. Future work includes the other language tracks, a loss that does not reward \NEG{} in both orders, larger or NLI-pretrained models, and the official test phase.
 
 % Standard in ACL papers; it does not count towards the page limit.
 \section*{Limitations}
@@ -390,7 +357,7 @@ We used Anthropic's Claude Opus 5.5, an AI assistant, to assist us throughout th
     \item \textbf{Plan:} We used it to draft a plan of the steps to take. This plan can be found in \texttt{instructions.md} at the root of our \href{https://github.com/sepehrRez/NLP-Semeval-2027}{GitHub repository}. In addition, we used it to create the outline of the paper.
     \item \textbf{Related Work:} We used it to search for related papers that we used for the related work section.
     \item \textbf{Code:} We used Claude to write the experiment code. We told it what we needed, \textit{i.e.} the validation split, the training runner, the consistency loss (our idea), and swap-and-average (which Claude suggested), and it wrote the Python scripts and ran the experiments.
-    \item \textbf{Analysis:} Claude proposed different analyses metrics, which we studied and incorporated the ones we found most relevant.
+    \item \textbf{Analysis:} Claude proposed different analyses, which we studied and incorporated the ones we found most relevant.
     \item \textbf{Experiment Notes:} After every step, Claude wrote the experiment notes in \texttt{experiments/paper\_notes.md}, found in our \href{https://github.com/sepehrRez/NLP-Semeval-2027}{GitHub repository}. We checked them and guided Claude to rewrite the sections that were not clear enough.
     \item \textbf{Figures, Tables \& Formulas:} We used Claude to generate the figure, the \LaTeX{} formulas and tables that we used in the paper.
     \item \textbf{Text Refinement:} As required by the assignment, \textbf{we did not use any AI to generate the paper or entire sections for us}. Instead, we used it to refine, rephrase, and correct our writing. In addition, we used it to fact-check our statements.
